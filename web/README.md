@@ -38,12 +38,16 @@ Ihr schickt den Zahlungslink und bestätigt die Größen.
 ## Print on Demand
 
 Merch mit `kind: "pod"` wird erst nach der Bestellung gedruckt. Die Produkte
-kommen aus Printful (Shop „The Cycling Madness“, ID 17955208):
+kommen aus Printful, Shop „Tienda de thecyclingmdnss“ (ID 19150492):
 
-| Produkt | Printful-Vorlage | Varianten |
-|---|---|---|
-| Camiseta heavyweight MDNSS (Comfort Colors 1717, True Navy) | 111182991 | S 15181 · M 15182 · L 15183 · XL 15184 |
-| MDNSS Cap (Yupoong 7005, Navy, bestickt) | 111182899 | 4626 |
+| Produkt | Printful-Produkt | Preis | Varianten |
+|---|---|---|---|
+| MDNSS heavyweight t-shirt (Comfort Colors 1717, True Navy) | 500556282 | 25,90 € | S 15181 · M 15182 · L 15183 · XL 15184 |
+| MDNSS garment-dyed sweatshirt (Comfort Colors 1566, True Navy) | 500556291 | 44,90 € (vorläufig) | S 21992 · M 21993 · L 21994 · XL 21995 · XXL 21996 |
+| MDNSS Cap (Yupoong 7005, Navy, bestickt) | 500550661 | 25 € | 4626 |
+
+T-Shirt und Sweatshirt nutzen dieselben Druckdateien: vorne klein
+„THE CYCLING MADNESS“, hinten groß „mdnss“.
 
 Bestellungen kommen als `pedido` an. In der Produktzeile steht die
 Printful-Varianten-ID, damit die Bestellung in Printful direkt mit der richtigen

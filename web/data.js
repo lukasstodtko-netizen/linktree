@@ -121,19 +121,30 @@ window.SITE = {
         stripe: ""
       },
       /*
-       * Print on Demand über Printful (Shop „The Cycling Madness“, ID 17955208).
-       * printful: Vorlage und Varianten-IDs je Größe, damit Bestellungen
-       * eindeutig beim Druck aufgegeben werden können.
+       * Print on Demand über Printful, Shop „Tienda de thecyclingmdnss“ (ID 19150492).
+       * printful.sync: Produkt in diesem Shop · variants: Katalog-Varianten-ID je
+       * Größe, damit Bestellungen eindeutig beim Druck aufgegeben werden können.
        */
       {
         id: "tee-heavyweight",
         kind: "pod",
         name: "Camiseta heavyweight MDNSS",
         tagline: "Comfort Colors 1717, algodón grueso teñido en prenda · True Navy",
-        price: 28,
+        price: 25.9,
         sizes: ["S", "M", "L", "XL"],
         image: "assets/merch/tee.webp",
-        printful: { template: 111182991, product: 586, variants: { S: 15181, M: 15182, L: 15183, XL: 15184 } },
+        printful: { sync: 500556282, product: 586, variants: { S: 15181, M: 15182, L: 15183, XL: 15184 } },
+        stripe: ""
+      },
+      {
+        id: "sweatshirt",
+        kind: "pod",
+        name: "Sudadera MDNSS",
+        tagline: "Comfort Colors 1566, teñida en prenda · True Navy",
+        price: 44.9,
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        image: "assets/merch/sweatshirt.webp",
+        printful: { sync: 500556291, product: 839, variants: { S: 21992, M: 21993, L: 21994, XL: 21995, XXL: 21996 } },
         stripe: ""
       },
       {
@@ -145,7 +156,7 @@ window.SITE = {
         sizes: ["Única"],
         image: "assets/merch/cap.webp",
         note: "Se borda al pedirlo · envío en 5–8 días.",
-        printful: { template: 111182899, product: 92, variants: { "Única": 4626 } },
+        printful: { sync: 500550661, product: 92, variants: { "Única": 4626 } },
         stripe: ""
       }
     ]
