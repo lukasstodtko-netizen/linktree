@@ -14,6 +14,7 @@
   const num = (n) => new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(n).replace(/ /g, ".");
   const pad2 = (n) => String(n).padStart(2, "0");
   const parseDate = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day); };
+  const fmtDate = (s) => { const d = parseDate(s); return `${DAYS[d.getDay()]} ${d.getDate()} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.getMonth()]} ${d.getFullYear()}`; };
   const iso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const MON = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -213,13 +214,20 @@
         if (++k > (reduced ? 0 : 9)) { clearInterval(roll); save(); bib.classList.remove("pop"); void bib.offsetWidth; bib.classList.add("pop"); }
       }, 45);
     });
-    // Mit dem Dorsal anmelden: Name und Nummer ins Formular übernehmen
+    // Anmeldung: extern (GroupRides) oder Formular auf der Seite
     const signupBtn = $("#bib-signup");
-    if (r) signupBtn.dataset.signup = r.id; else signupBtn.hidden = true;
-    signupBtn.addEventListener("click", () => {
-      $("#signup-form [name=nombre]").value = name;
-      $("#signup-dorsal").value = pad3(n);
-    });
+    if (!r) signupBtn.hidden = true;
+    else if (r.signup) {
+      Object.assign(signupBtn, { href: r.signup, target: "_blank", rel: "noopener" });
+      signupBtn.textContent = r.signupLabel || "Apúntate";
+    } else {
+      signupBtn.dataset.signup = r.id;
+      signupBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        $("#signup-form [name=nombre]").value = name;
+        $("#signup-dorsal").value = pad3(n);
+      });
+    }
     $("#bib-share").addEventListener("click", async () => {
       const blob = await storyImage(pad3(n), name || "", r, d);
       const file = new File([blob], `dorsal-mdnss-${pad3(n)}.png`, { type: "image/png" });
@@ -307,6 +315,137 @@
     drawM(ctx, 0, H - 192, W, 1.6);
     ctx.fillStyle = "#162840"; ctx.font = F(36); ctx.fillText("@thecyclingmadness", W / 2, H - 230);
     return new Promise((res) => c.toBlob(res, "image/png"));
+  }
+
+  // ---------- Quiz: ¿Qué locura es la tuya? ----------
+  const QUIZ = [
+    { q: "Sábado, 7:00. Suena el despertador.", a: [
+      ["Me levanto si hay café y buena compañía", "salida"],
+      ["Ya estaba despierto, hoy pasa algo grande", "evento"],
+      ["Llevo semanas esperando este día", "reto"],
+      ["Calentamiento en rodillo y a por ello", "carrera"] ] },
+    { q: "Tu distancia ideal", a: [
+      ["60–90 km con parada para un cortado", "salida"],
+      ["Lo que haga falta, si el plan mola", "evento"],
+      ["Más de 250. Cuanto más largo, mejor", "reto"],
+      ["La que marque el dorsal", "carrera"] ] },
+    { q: "En la grupeta eres…", a: [
+      ["El que pone conversación", "salida"],
+      ["El que organiza la foto final", "evento"],
+      ["El que tira cuando los demás ya no pueden", "reto"],
+      ["El que ataca en el último repecho", "carrera"] ] },
+    { q: "Lo mejor de un día en bici", a: [
+      ["El café de después", "salida"],
+      ["Las historias que te llevas", "evento"],
+      ["Llegar cuando parecía imposible", "reto"],
+      ["Ver tu nombre en la clasificación", "carrera"] ] }
+  ];
+  const LOCURAS = {
+    salida: { name: "La grupeta", line: "Para ti la bici es gente. Ritmo de charla, ruta bonita y café al final.", color: "#96d2d9" },
+    evento: { name: "El evento", line: "Te apuntas a todo lo que tenga plan, maillot y buena foto de grupo.", color: "#ffffff" },
+    reto: { name: "El reto", line: "Kilómetros que dan miedo y un día que recordarás siempre. Esto es locura de la buena.", color: "#ff9e7a" },
+    carrera: { name: "La carrera", line: "Dorsal, pulsaciones altas y cero excusas. Vas a por el resultado.", color: "#96d2d9" }
+  };
+  function quizPick(type) {
+    const up = rides.filter((r) => r.date >= TODAY);
+    const ride = up.find((r) => r.type === type) || (type === "evento" ? up[0] : null);
+    if (type === "salida") {
+      const r = up.find((x) => x.type === "salida");
+      return r ? { title: r.title, date: r.date, href: r.signup || "#rides", label: r.signupLabel || "Apúntate" }
+               : { title: "Salidas cada semana", href: S.strava, label: "Únete en Strava" };
+    }
+    if (type === "carrera") {
+      const race = RACES.filter((r) => PLAN.has(r.id) && r.a >= TODAY).sort((a, b) => a.a.localeCompare(b.a))[0];
+      if (race) return { title: race.n, date: race.a, href: "#carreras", label: "Ver carreras" };
+    }
+    if (ride) return { title: ride.title, date: ride.date, href: ride.signup || "#rides", label: ride.signupLabel || "Apúntate" };
+    return { title: "Calendario 2027", href: "#calendario", label: "Ver calendario" };
+  }
+  async function quizImage(type, pick) {
+    await document.fonts.load('700 100px "Glacial Indifference"');
+    await document.fonts.load('400 40px "Glacial Indifference"');
+    const L = LOCURAS[type], W = 1080, H = 1920;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    const F = (s, w = 700) => `${w} ${s}px "Glacial Indifference", Arial, sans-serif`;
+    ctx.fillStyle = "#162840"; ctx.fillRect(0, 0, W, H);
+    const logo = await loadImg("assets/logo-white.png").catch(() => null);
+    if (logo) { const lw = 300; ctx.drawImage(logo, (W - lw) / 2, 170, lw, lw * logo.height / logo.width); }
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
+    ctx.font = F(44); ctx.fillText("MI LOCURA ES", W / 2, 640);
+    ctx.fillStyle = L.color; ctx.font = F(150);
+    ctx.fillText(L.name.toUpperCase(), W / 2, 800);
+    // Text umbrechen
+    ctx.fillStyle = "#ffffff"; ctx.font = F(46, 400);
+    const words = L.line.split(" "); let line = "", y = 940;
+    for (const w of words) {
+      if (ctx.measureText(line + w).width > 860) { ctx.fillText(line.trim(), W / 2, y); line = ""; y += 64; }
+      line += w + " ";
+    }
+    ctx.fillText(line.trim(), W / 2, y);
+    if (pick) {
+      ctx.fillStyle = "#96d2d9"; ctx.font = F(34); ctx.fillText("MI PRÓXIMO PLAN", W / 2, 1300);
+      ctx.fillStyle = "#ffffff"; ctx.font = F(58); ctx.fillText(pick.title.replace(/⁠/g, "").toUpperCase().slice(0, 30), W / 2, 1380);
+      if (pick.date) { const d = parseDate(pick.date); ctx.font = F(40, 400); ctx.fillText(`${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`, W / 2, 1440); }
+    }
+    ctx.fillStyle = "#ff9e7a"; ctx.font = F(38); ctx.fillText("¿Y la tuya? @thecyclingmadness", W / 2, H - 260);
+    drawM(ctx, 0, H - 192, W, 1.6);
+    return new Promise((res) => c.toBlob(res, "image/png"));
+  }
+  function renderQuiz() {
+    const box = $("#quiz-box");
+    if (!box) return;
+    let step = 0, score = {};
+    const start = () => { step = 0; score = { salida: 0, evento: 0, reto: 0, carrera: 0 }; ask(); };
+    const ask = () => {
+      const Q = QUIZ[step];
+      box.innerHTML = `<div class="quiz-card in">
+        <div class="quiz-progress" aria-hidden="true">${QUIZ.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
+        <p class="quiz-count">Pregunta ${step + 1} de ${QUIZ.length}</p>
+        <h3 class="quiz-q">${esc(Q.q)}</h3>
+        <div class="quiz-answers">${Q.a.map(([t, k], i) => `<button type="button" class="quiz-a" data-k="${k}" style="--i:${i}"><span class="quiz-letter">${"ABCD"[i]}</span>${esc(t)}</button>`).join("")}</div>
+      </div>`;
+    };
+    const result = () => {
+      const order = ["reto", "carrera", "evento", "salida"];
+      const max = Math.max(...Object.values(score));
+      const type = order.find((k) => score[k] === max);
+      const L = LOCURAS[type], pick = quizPick(type);
+      const ext = /^https?:/.test(pick.href);
+      box.innerHTML = `<div class="quiz-card quiz-result in" data-type="${type}">
+        <p class="quiz-count">Tu locura es</p>
+        <h3 class="quiz-name">${esc(L.name)}</h3>
+        <p class="quiz-line">${esc(L.line)}</p>
+        <div class="quiz-plan"><span class="eyebrow">Tu próximo plan</span><strong>${esc(pick.title)}</strong>${pick.date ? `<span>${esc(fmtDate(pick.date))}</span>` : ""}</div>
+        <div class="quiz-actions">
+          <a class="btn btn-dark" href="${esc(pick.href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(pick.label)}</a>
+          <button type="button" class="btn btn-line" id="quiz-share">Compartir en stories</button>
+          <button type="button" class="quiz-retry" id="quiz-retry">Repetir test</button>
+        </div>
+      </div>`;
+      $("#quiz-retry").addEventListener("click", start);
+      $("#quiz-share").addEventListener("click", async () => {
+        const blob = await quizImage(type, pick);
+        const file = new File([blob], `mi-locura-mdnss.png`, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: "Mi locura mdnss" }); return; } catch (e) { if (e.name === "AbortError") return; }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement("a"), { href: url, download: file.name });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        toast("Imagen descargada · súbela a tus stories y etiqueta @thecyclingmadness");
+      });
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest(".quiz-a");
+      if (!b) return;
+      score[b.dataset.k]++;
+      b.classList.add("picked");
+      box.querySelectorAll(".quiz-a").forEach((x) => (x.disabled = true));
+      setTimeout(() => { step++; step < QUIZ.length ? ask() : result(); }, reduced ? 0 : 260);
+    });
+    start();
   }
 
   // Fotoband: Fotos laufen langsam durch, endlos
@@ -407,6 +546,12 @@
   /* =========================================================
    *  Rides
    * ========================================================= */
+  // Anmeldung: externer Link (GroupRides, App) oder Formular auf der Seite
+  function signupBtn(r, cls = "btn btn-dark") {
+    if (r.signup) return `<a class="${cls}" href="${esc(r.signup)}" target="_blank" rel="noopener">${esc(r.signupLabel || "Apúntate")}</a>`;
+    return `<button class="${cls}" type="button" data-signup="${esc(r.id)}">Apúntate</button>`;
+  }
+
   function rideFacts(r) {
     const d = parseDate(r.date);
     return [
@@ -429,7 +574,7 @@
       <div class="reveal">
         <div class="facts">${rideFacts(r).map((f) => `<span>${esc(f)}</span>`).join("")}${r.place ? `<span>${esc(r.place)}</span>` : ""}</div>
         <div class="next-actions">
-          <button class="btn btn-dark" type="button" data-signup="${esc(r.id)}">Apúntate</button>
+          ${signupBtn(r)}
           <div class="countdown" id="countdown" aria-label="Cuenta atrás"></div>
         </div>
       </div>`;
@@ -455,7 +600,7 @@
         ${r.spots ? `<p><strong>${esc(r.spots)}</strong></p>` : ""}
         ${r.route ? `<img class="route" src="${esc(r.route)}" alt="Ruta de ${esc(r.title)}" loading="lazy">` : ""}
         <div class="actions">
-          <button class="btn btn-dark btn-small" type="button" data-signup="${esc(r.id)}">Apúntate</button>
+          ${signupBtn(r, "btn btn-dark btn-small")}
           ${r.external ? `<a class="btn btn-line btn-small" href="${esc(r.external)}" target="_blank" rel="noopener">Más info</a>` : ""}
         </div>
       </article>`;
@@ -595,7 +740,7 @@
     if (!pop) return;
     pop.innerHTML = `<div class="day-pop"><h4>${DAYS[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}${FEST[day] ? ` · ${esc(FEST[day])}` : ""}</h4>${evs.map((e) => `
       <div class="item"><strong>${esc(e.n)}</strong><span>${esc(e.lugar)}${e.own ? "" : ` · ${esc(RACE_TYPE[e.t])}${e.estado === "P" ? " · fecha provisional" : ""}`}</span>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}
-      ${e.own && e.a >= TODAY ? `<button class="btn btn-dark btn-small" type="button" data-signup="${esc(e.id)}" style="margin-top:10px">Apúntate</button>` : ""}</div>`).join("") || `<p class="small">Nada este día.</p>`}</div>`;
+      ${e.own && e.a >= TODAY ? `<div style="margin-top:10px">${signupBtn(e.ride, "btn btn-dark btn-small")}</div>` : ""}</div>`).join("") || `<p class="small">Nada este día.</p>`}</div>`;
   }
   $("#cal").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b) showDay(b.dataset.day); });
   $("#cal-plan").onclick = () => { cal.mode = "plan"; renderCal(); };
@@ -820,6 +965,7 @@
   renderStats();
   renderNext();
   renderRides();
+  renderQuiz();
   renderRaces();
   renderCal();
   renderClub();

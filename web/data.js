@@ -54,8 +54,9 @@ window.SITE = {
   ],
 
   /*
-   * Rides und eigene Erlebnisse. Die Anmeldung läuft über das Formular
-   * auf der Seite (Netlify Forms). `external`: zusätzlich ein Link nach außen.
+   * Rides und eigene Erlebnisse.
+   * signup: Link zur Anmeldung (z. B. GroupRides). Leer = Formular auf der Seite.
+   * external: optional ein zusätzlicher Info-Link.
    * type: "salida" | "evento" | "reto" | "carrera"
    */
   rides: [
@@ -71,7 +72,9 @@ window.SITE = {
       price: "10 € + un alimento",
       spots: null,
       description: "Barcelona – Girona – Barcelona en grupeta. 10 € y un alimento no perecedero para el Banc dels Aliments. Coffee + cookie antes de salir y avituallamientos en ruta.",
-      external: "https://www.grouprides.cc/rides/capsule-ride-barcelona-girona-barcelona-2026-12-19",
+      signup: "https://www.grouprides.cc/rides/capsule-ride-barcelona-girona-barcelona-2026-12-19",
+      signupLabel: "Apúntate en GroupRides",
+      external: "",
       route: ""
     },
     {
@@ -86,7 +89,9 @@ window.SITE = {
       price: "Precio por confirmar",
       spots: "20 a 30 plazas",
       description: "La vuelta a la isla en un día. Incluye ferry de ida, desayuno, avituallamientos, furgoneta de apoyo y maillot del evento de Gobik.",
-      external: "https://mallorcasurvival.netlify.app",
+      signup: "https://mallorcasurvival.netlify.app",
+      signupLabel: "Info e inscripción",
+      external: "",
       route: "assets/mallorca-survival.svg"
     }
   ],

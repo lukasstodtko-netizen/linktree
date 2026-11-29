@@ -6,8 +6,9 @@ demselben Netlify-Projekt veröffentlicht (`…/web/`).
 ## Was die Seite kann
 
 - **Rides:** nächstes Erlebnis groß mit Countdown, alle kommenden Rides als
-  Karten, Anmeldung direkt auf der Seite und Termin für den eigenen Kalender (.ics)
+  Karten, Anmeldung über GroupRides (Link pro Ride in `data.js` unter `signup`) und Termin für den eigenen Kalender (.ics)
 - **Carreras:** die Rennen 2027, bei denen mdnss startet
+- **Quiz „¿Qué locura es la tuya?“:** 4 Fragen, Ergebnis (Salida, Evento, Reto, Carrera) mit passendem nächsten Plan und Story-Bild zum Teilen
 - **Calendario:** Monats- und Listenansicht, „Nuestro plan“ oder der ganze
   Rennkalender 2027, Feiertage in Barcelona, Export als .ics
 - **Tienda:** Maillots auf Lager und Merch auf Bestellung (Print on Demand),
