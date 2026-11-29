@@ -35,7 +35,7 @@ window.SITE = {
     stravaWidget: ""
   },
   video: {
-    id: "",
+    id: "-adYzxWiJhs",
     title: "BCN–VLC: de Barcelona a Valencia en menos de 12 horas"
   },
   photos: [
