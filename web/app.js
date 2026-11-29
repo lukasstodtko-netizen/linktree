@@ -459,7 +459,7 @@
     const qty = Math.max(1, Math.min(10, Number($("#product-qty").value) || 1));
     addToCart({ id: current.p.id, size: $("#product-size").value, color: current.color ? current.color[0] : "", qty });
     closeModal(productModal);
-    toast(`${current.p.name} añadido al carrito`);
+    toast(`Añadido al carrito: ${current.p.name}`);
   });
 
   /* ---------- Carrito ---------- */
