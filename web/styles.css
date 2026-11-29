@@ -206,6 +206,10 @@ h1, h2, h3 { margin: 0; line-height: 1; text-transform: uppercase; letter-spacin
 .product .shot .flip img + img { transform: rotateY(180deg); }
 .product .shot svg { position: absolute; inset: 8%; width: 84%; height: 84%; transition: transform .6s var(--ease); }
 .product:hover .shot svg { transform: scale(1.05) rotate(-2deg); }
+.product .shot .merch-img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; transition: transform .6s var(--ease); }
+.product:hover .shot .merch-img { transform: scale(1.06) rotate(-2deg); }
+.product-view .merch-img { width: 100%; max-width: 420px; margin: 0 auto; }
+.cart-line .thumb .merch-img { width: 56px; height: 56px; object-fit: contain; }
 .product .badge { position: absolute; left: 12px; top: 12px; padding: 4px 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; background: var(--blue); }
 .product .badge.pod { background: var(--salmon); }
 .product .badge.new { background: var(--navy); color: var(--white); }
@@ -271,6 +275,7 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
 
 .product-view { min-height: 320px; display: grid; place-items: center; }
 .product-view svg { width: 100%; max-width: 420px; }
+.product-detail label[hidden] { display: none; }
 .product-detail { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; }
 .product-detail h3 { margin: 0; }
 .product-tagline { margin: 0; color: var(--soft); }

@@ -116,6 +116,12 @@
     return `<svg viewBox="0 0 400 400" role="img" aria-label="${esc(kind)}">${body}</svg>`;
   }
 
+  // Echtes Produktbild (z. B. Printful-Mockup) oder gezeichnetes Mockup
+  function merchView(p, color) {
+    if (p.image) return `<img class="merch-img" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`;
+    return merchSVG(p.mock, color || p.colors[0][1]);
+  }
+
   /* =========================================================
    *  Netlify Forms
    * ========================================================= */
@@ -403,14 +409,14 @@
   let shopFilter = "all";
   function productThumb(p, color) {
     if (p.jersey) return `<img src="${kitSrc(p.jersey, "front")}" alt="">`;
-    return merchSVG(p.mock, color || p.colors[0][1]);
+    return merchView(p, color);
   }
   function renderShop() {
     $("#ship-info").textContent = `Península ${money(S.shop.shipping.stock)}. Gratis a partir de ${money(S.shop.shipping.freeFrom)}.`;
     $("#product-grid").innerHTML = products.filter((p) => shopFilter === "all" || p.kind === shopFilter).map((p) => `
       <button class="product tilt reveal in" type="button" data-product="${esc(p.id)}">
         <div class="shot">
-          ${p.jersey ? `<div class="flip"><img src="${kitSrc(p.jersey, "front")}" alt="${esc(p.name)} delante" loading="lazy"><img src="${kitSrc(p.jersey, "back")}" alt="" loading="lazy"></div>` : merchSVG(p.mock, p.colors[0][1])}
+          ${p.jersey ? `<div class="flip"><img src="${kitSrc(p.jersey, "front")}" alt="${esc(p.name)} delante" loading="lazy"><img src="${kitSrc(p.jersey, "back")}" alt="" loading="lazy"></div>` : merchView(p)}
           <span class="badge${p.kind === "pod" ? " pod" : ""}${p.badge ? " new" : ""}">${esc(p.badge || (p.kind === "pod" ? "Bajo demanda" : "En stock"))}</span>
         </div>
         <div class="info">
@@ -444,7 +450,7 @@
     if (viewer) viewer.destroy();
     view.className = "product-view";
     if (p.jersey) { viewer = jersey3d(view, p.jersey, { auto: true }); }
-    else { viewer = null; view.innerHTML = merchSVG(p.mock, current.color[1]); }
+    else { viewer = null; view.innerHTML = merchView(p, current.color && current.color[1]); }
     $("#product-colors").innerHTML = p.colors && p.colors.length > 1 ? `<label>Color · <span id="color-name">${esc(current.color[0])}</span></label><div class="color-pick">${p.colors.map((c, i) => `<button type="button" style="background:${c[1]}" aria-label="${esc(c[0])}" aria-pressed="${i === 0}" data-color="${i}"></button>`).join("")}</div>` : "";
     const add = $("#product-add");
     if (p.stripe) { add.textContent = "Comprar ahora"; add.dataset.stripe = p.stripe; } else { add.textContent = "Añadir al carrito"; delete add.dataset.stripe; }
@@ -511,7 +517,7 @@
     }).join("");
     const t = totals();
     $("#cart-sum").innerHTML = `<span>Subtotal</span><span>${money(t.sub)}</span><span>Envío</span><span>${t.ship ? money(t.ship) : "Gratis"}</span><span class="total">Total</span><span class="total">${money(t.total)}</span>`;
-    $("#order-items").value = cart.map((l) => { const p = byId(l.id); return `${l.qty}× ${p.name}${l.size !== "Única" ? ` (${l.size})` : ""}${l.color ? ` ${l.color}` : ""} [${p.kind === "pod" ? "bajo demanda" : "stock"}] ${money(p.price * l.qty)}`; }).join("\n");
+    $("#order-items").value = cart.map((l) => { const p = byId(l.id); return `${l.qty}× ${p.name}${l.size !== "Única" ? ` (${l.size})` : ""}${l.color ? ` ${l.color}` : ""} [${p.kind === "pod" ? `bajo demanda${p.printful ? ` · Printful ${p.printful.variants[l.size] || ""}` : ""}` : "stock"}] ${money(p.price * l.qty)}`; }).join("\n");
     $("#order-total").value = `${money(t.total)} (envío ${t.ship ? money(t.ship) : "gratis"})`;
   }
   $("#cart-items").addEventListener("click", (e) => {

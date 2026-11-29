@@ -120,48 +120,32 @@ window.SITE = {
         jersey: "v3",
         stripe: ""
       },
+      /*
+       * Print on Demand über Printful (Shop „The Cycling Madness“, ID 17955208).
+       * printful: Vorlage und Varianten-IDs je Größe, damit Bestellungen
+       * eindeutig beim Druck aufgegeben werden können.
+       */
       {
-        id: "hoodie",
+        id: "tee-heavyweight",
         kind: "pod",
-        name: "Sudadera mdnss",
-        tagline: "Algodón orgánico, logo bordado al pecho",
-        price: 55,
-        sizes: ["S", "M", "L", "XL"],
-        colors: [["Navy", "#162840"], ["Light Blue", "#96d2d9"]],
-        mock: "hoodie",
-        stripe: ""
-      },
-      {
-        id: "tee",
-        kind: "pod",
-        name: "Camiseta The Cycling Madness",
-        tagline: "Para el café de después",
+        name: "Camiseta heavyweight MDNSS",
+        tagline: "Comfort Colors 1717, algodón grueso teñido en prenda · True Navy",
         price: 28,
         sizes: ["S", "M", "L", "XL"],
-        colors: [["White", "#ffffff"], ["Navy", "#162840"], ["Salmon", "#ff9e7a"]],
-        mock: "tee",
+        image: "assets/merch/tee.webp",
+        printful: { template: 111182991, product: 586, variants: { S: 15181, M: 15182, L: 15183, XL: 15184 } },
         stripe: ""
       },
       {
-        id: "cap",
+        id: "cap-mdnss",
         kind: "pod",
-        name: "Gorra mdnss",
-        tagline: "Cinco paneles, cierre ajustable",
+        name: "MDNSS Cap",
+        tagline: "Cinco paneles Yupoong 7005, bordada · Navy",
         price: 25,
         sizes: ["Única"],
-        colors: [["Navy", "#162840"], ["White", "#ffffff"]],
-        mock: "cap",
-        stripe: ""
-      },
-      {
-        id: "tote",
-        kind: "pod",
-        name: "Tote bag M",
-        tagline: "Con el patrón M del maillot 2027",
-        price: 18,
-        sizes: ["Única"],
-        colors: [["Natural", "#f3eee4"]],
-        mock: "tote",
+        image: "assets/merch/cap.webp",
+        note: "Se borda al pedirlo · envío en 5–8 días.",
+        printful: { template: 111182899, product: 92, variants: { "Única": 4626 } },
         stripe: ""
       }
     ]
