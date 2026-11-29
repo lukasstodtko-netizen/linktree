@@ -521,7 +521,7 @@
     view.className = "product-view";
     if (p.jersey) { viewer = jersey3d(view, p.jersey, { auto: true }); }
     else { viewer = null; view.innerHTML = merchView(p, current.color && current.color[1]); }
-    $("#product-colors").innerHTML = p.colors && p.colors.length > 1 ? `<label>Color · <span id="color-name">${esc(current.color[0])}</span></label><div class="color-pick">${p.colors.map((c, i) => `<button type="button" style="background:${c[1]}" aria-label="${esc(c[0])}" aria-pressed="${i === 0}" data-color="${i}"></button>`).join("")}</div>` : "";
+    $("#product-colors").innerHTML = p.colors && p.colors.length > 1 ? `<p class="color-label">Color · <span id="color-name">${esc(current.color[0])}</span></p><div class="color-pick">${p.colors.map((c, i) => `<button type="button" style="background:${c[1]}" aria-label="${esc(c[0])}" aria-pressed="${i === 0}" data-color="${i}"></button>`).join("")}</div>` : "";
     const add = $("#product-add");
     if (p.stripe) { add.textContent = "Comprar ahora"; add.dataset.stripe = p.stripe; } else { add.textContent = "Añadir al carrito"; delete add.dataset.stripe; }
     openModal(productModal);
