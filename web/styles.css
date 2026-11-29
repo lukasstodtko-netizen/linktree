@@ -444,7 +444,7 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
 
 /* ---------- Hero 2: Statement + Fotos in Split-Blöcken ---------- */
 .hero2 { max-width: var(--max); margin: 0 auto; padding: 48px 16px 56px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; min-height: min(86vh, 780px); }
-.statement { margin: 0 0 22px; font-size: clamp(44px, 6vw, 88px); line-height: .92; letter-spacing: -0.015em; text-transform: uppercase; }
+.statement { margin: 0 0 18px; font-size: clamp(56px, 8.4vw, 124px); line-height: .92; letter-spacing: -0.015em; text-transform: uppercase; }
 .statement .ln { display: block; overflow: hidden; padding-bottom: .04em; }
 .statement .w { display: inline-block; animation: rise .9s var(--ease) both; }
 .statement .ln:nth-child(2) .w { animation-delay: .1s; }
@@ -514,3 +514,5 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
   .statement .w, .statement .hl::before, .blk, .ph, .ph img, .seal, .seal svg { animation: none; }
   .locura::before, .loc-name { transition: none; }
 }
+.hero2 .subline { margin: 0 0 12px; font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; animation: rise .9s .35s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .hero2 .subline { animation: none; } }
