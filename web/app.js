@@ -31,15 +31,21 @@
     toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
+  // Maillot-Bilder: Gobik-Renders als WebP, die älteren Kits als SVG
+  const kitSrc = (kit, side) => `assets/kits/${kit}_${side}.${kit.startsWith("gobik") ? "webp" : "svg"}`;
+
   /* =========================================================
    *  Maillot en 3D: Vorder- und Rückseite plus Kanten-Schichten,
    *  die beim Drehen als Stoffdicke sichtbar werden.
    * ========================================================= */
   function jersey3d(el, kit, { auto = true, hint = true } = {}) {
-    const front = `assets/kits/${kit}_front.svg`;
-    const back = `assets/kits/${kit}_back.svg`;
-    const layers = [-6, -3, 0, 3, 6].map((z) => `<img class="layer" src="${front}" alt="" style="transform: translateZ(${z}px)">`).join("");
-    el.innerHTML = `<div class="jersey3d"><div class="spin"><img class="face back" src="${back}" alt="">${layers}<img class="face front" src="${front}" alt=""><div class="shadow"></div></div></div>${hint ? `<p class="jersey-hint">Arrastra para girar el maillot</p>` : ""}`;
+    const front = kitSrc(kit, "front");
+    const back = kitSrc(kit, "back");
+    // Fotos (Gobik-Renders) haben vorne und hinten verschiedene Umrisse: dünnere, hellere Kante
+    const photo = kit.startsWith("gobik");
+    const depth = photo ? 3 : 9;
+    const layers = (photo ? [-1, 1] : [-6, -3, 0, 3, 6]).map((z) => `<img class="layer${photo ? " light" : ""}" src="${front}" alt="" style="transform: translateZ(${z}px)">`).join("");
+    el.innerHTML = `<div class="jersey3d" style="--depth:${depth}px"><div class="spin"><img class="face back" src="${back}" alt="">${layers}<img class="face front" src="${front}" alt=""><div class="shadow"></div></div></div>${hint ? `<p class="jersey-hint">Arrastra para girar el maillot</p>` : ""}`;
     const spin = $(".spin", el);
     el = $(".jersey3d", el);
     let ry = -18, rx = -6, vy = auto && !reduced ? 0.35 : 0, drag = null, alive = true;
@@ -159,7 +165,7 @@
   /* =========================================================
    *  Hero, Zahlen, Partner, Footer
    * ========================================================= */
-  jersey3d($("#hero-jersey"), "tactic_limpio");
+  jersey3d($("#hero-jersey"), S.heroKit || "gobik2027");
 
   function renderStats() {
     $("#stats").innerHTML = S.stats.map((s) => `<div class="stat"><span class="value" data-count="${esc(s.value)}">${esc(s.value)}</span><span class="label">${esc(s.label)}</span></div>`).join("");
@@ -396,7 +402,7 @@
   const byId = (id) => products.find((p) => p.id === id);
   let shopFilter = "all";
   function productThumb(p, color) {
-    if (p.jersey) return `<img src="assets/kits/${p.jersey}_front.svg" alt="">`;
+    if (p.jersey) return `<img src="${kitSrc(p.jersey, "front")}" alt="">`;
     return merchSVG(p.mock, color || p.colors[0][1]);
   }
   function renderShop() {
@@ -404,8 +410,8 @@
     $("#product-grid").innerHTML = products.filter((p) => shopFilter === "all" || p.kind === shopFilter).map((p) => `
       <button class="product tilt reveal in" type="button" data-product="${esc(p.id)}">
         <div class="shot">
-          ${p.jersey ? `<div class="flip"><img src="assets/kits/${p.jersey}_front.svg" alt="${esc(p.name)} delante" loading="lazy"><img src="assets/kits/${p.jersey}_back.svg" alt="" loading="lazy"></div>` : merchSVG(p.mock, p.colors[0][1])}
-          <span class="badge${p.kind === "pod" ? " pod" : ""}">${p.kind === "pod" ? "Bajo demanda" : "En stock"}</span>
+          ${p.jersey ? `<div class="flip"><img src="${kitSrc(p.jersey, "front")}" alt="${esc(p.name)} delante" loading="lazy"><img src="${kitSrc(p.jersey, "back")}" alt="" loading="lazy"></div>` : merchSVG(p.mock, p.colors[0][1])}
+          <span class="badge${p.kind === "pod" ? " pod" : ""}${p.badge ? " new" : ""}">${esc(p.badge || (p.kind === "pod" ? "Bajo demanda" : "En stock"))}</span>
         </div>
         <div class="info">
           <div><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p>${p.colors ? `<div class="swatches">${p.colors.map((c) => `<i style="background:${c[1]}" title="${esc(c[0])}"></i>`).join("")}</div>` : ""}</div>
@@ -426,14 +432,14 @@
     const p = byId(id);
     if (!p) return;
     current = { p, color: p.colors ? p.colors[0] : null };
-    $("#product-kind").textContent = p.kind === "pod" ? "Merch · bajo demanda" : "Maillot · en stock";
+    $("#product-kind").textContent = p.kind === "pod" ? "Merch · bajo demanda" : `Maillot · ${p.badge ? p.badge.toLowerCase() : "en stock"}`;
     $("#product-title").textContent = p.name;
     $("#product-tagline").textContent = p.tagline;
     $("#product-price").textContent = money(p.price);
     $("#product-size").innerHTML = p.sizes.map((s) => `<option>${esc(s)}</option>`).join("");
     $("#product-size").closest("label").hidden = p.sizes.length === 1;
     $("#product-qty").value = 1;
-    $("#product-ship").textContent = p.kind === "pod" ? "Se imprime al pedirlo · envío en 5–8 días." : "En stock · envío en 2–4 días o recógelo en una salida.";
+    $("#product-ship").textContent = p.note || (p.kind === "pod" ? "Se imprime al pedirlo · envío en 5–8 días." : "En stock · envío en 2–4 días o recógelo en una salida.");
     const view = $("#product-view");
     if (viewer) viewer.destroy();
     view.className = "product-view";

@@ -11,6 +11,8 @@ window.SITE = {
   instagram: "https://www.instagram.com/thecyclingmadness/",
   strava: "https://www.strava.com/clubs/mdnss",
   links: "../index.html",
+  // Maillot im 3D-Hero (Dateien in assets/kits/)
+  heroKit: "gobik2027",
 
   stats: [
     { value: "3", label: "años rodando" },
@@ -76,6 +78,18 @@ window.SITE = {
     currency: "EUR",
     shipping: { stock: 6, pod: 6, freeFrom: 100 },
     products: [
+      {
+        id: "maillot-gobik-2027",
+        kind: "stock",
+        badge: "Nuevo 2027",
+        name: "Maillot mdnss × Gobik 2027",
+        tagline: "El nuevo maillot del equipo, con el patrón M",
+        note: "Maillot CX SCA de Gobik · se presenta en diciembre de 2026. Te confirmamos fecha de entrega con el pedido.",
+        price: 85,
+        sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+        jersey: "gobik2027",
+        stripe: ""
+      },
       {
         id: "maillot-mussara-2026",
         kind: "stock",
