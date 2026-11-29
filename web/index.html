@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Cycling Madness · mdnss</title>
+  <meta name="description" content="mdnss · The Cycling Madness. Rides, retos y carreras desde Barcelona. Apúntate a la próxima salida, mira el calendario 2027 y consigue el maillot.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Cycling Madness · mdnss">
+  <meta property="og:description" content="Rides, retos y carreras desde Barcelona. Calendario 2027 y tienda.">
+  <meta property="og:image" content="https://mdnss-links.netlify.app/assets/og.jpg">
+  <meta property="og:locale" content="es_ES">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/otf" href="assets/fonts/GlacialIndifference-Bold.otf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#rides">Saltar al contenido</a>
+
+  <!-- ---------- Navegación ---------- -->
+  <header class="nav" id="nav">
+    <a class="nav-logo" href="#top" aria-label="mdnss · inicio"><img src="assets/logo-navy.png" alt="mdnss · The Cycling Madness"></a>
+    <nav aria-label="Secciones">
+      <a href="#rides">Rides</a>
+      <a href="#carreras">Carreras</a>
+      <a href="#calendario">Calendario</a>
+      <a href="#tienda">Tienda</a>
+    </nav>
+    <button class="cart-btn" id="cart-open" type="button" aria-label="Abrir carrito">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- ---------- Hero ---------- -->
+    <section class="hero">
+      <div class="hero-text reveal">
+        <p class="eyebrow">Barcelona · since 2023</p>
+        <h1>The Cycling<br>Madness</h1>
+        <p class="lead">Salidas, retos y carreras. Una grupeta que rueda junta y se apunta a todas las locuras.</p>
+        <div class="hero-cta">
+          <a class="btn btn-dark" href="#rides">Próximo ride</a>
+          <a class="btn btn-line" href="#tienda">Tienda</a>
+        </div>
+      </div>
+      <div class="hero-jersey reveal" id="hero-jersey" aria-label="Maillot mdnss en 3D. Arrastra para girarlo." role="img"></div>
+    </section>
+
+    <div class="m-strip" aria-hidden="true"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <!-- ---------- Rides ---------- -->
+    <section class="section" id="rides" aria-labelledby="rides-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Rides y experiencias</p>
+        <h2 id="rides-title">Apúntate</h2>
+      </div>
+      <div class="next" id="next"></div>
+      <div class="ride-list" id="ride-list"></div>
+      <p class="note reveal">Salidas sociales cada semana en el <a id="strava-link" href="#" target="_blank" rel="noopener">club de Strava</a>.</p>
+    </section>
+
+    <!-- ---------- Carreras ---------- -->
+    <section class="section section-alt" id="carreras" aria-labelledby="carreras-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Temporada 2027</p>
+        <h2 id="carreras-title">Dónde competimos</h2>
+        <p class="lead">Gran Fondos, gravel y los dos Mundiales UCI. Con el maillot mdnss.</p>
+      </div>
+      <div class="race-grid" id="race-grid"></div>
+    </section>
+
+    <!-- ---------- Calendario ---------- -->
+    <section class="section" id="calendario" aria-labelledby="cal-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Calendario</p>
+        <h2 id="cal-title">Lo que viene</h2>
+      </div>
+      <div class="cal-bar">
+        <div class="seg" role="group" aria-label="Qué mostrar">
+          <button type="button" id="cal-plan" aria-pressed="true">Nuestro plan</button>
+          <button type="button" id="cal-all" aria-pressed="false">Todo el calendario</button>
+        </div>
+        <div class="seg" role="group" aria-label="Vista">
+          <button type="button" id="cal-month" aria-pressed="true">Mes</button>
+          <button type="button" id="cal-list" aria-pressed="false">Lista</button>
+        </div>
+        <button type="button" class="btn btn-line btn-small" id="cal-ics">Añadir a mi calendario</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="cal-legend" id="cal-legend"></div>
+    </section>
+
+    <!-- ---------- Tienda ---------- -->
+    <section class="section section-alt" id="tienda" aria-labelledby="shop-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Tienda</p>
+        <h2 id="shop-title">Rueda con el maillot</h2>
+        <p class="lead">Maillots del equipo en stock y merch impreso bajo demanda.</p>
+      </div>
+      <div class="shop-bar">
+        <div class="seg shop-tabs" role="group" aria-label="Filtrar productos">
+          <button type="button" data-filter="all" aria-pressed="true">Todo</button>
+          <button type="button" data-filter="stock" aria-pressed="false">Maillots en stock</button>
+          <button type="button" data-filter="pod" aria-pressed="false">Merch bajo demanda</button>
+        </div>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+      <div class="shop-info reveal">
+        <div><strong>Maillots en stock</strong><span>Los enviamos nosotros en 2–4 días laborables.</span></div>
+        <div><strong>Merch bajo demanda</strong><span>Se imprime al pedirlo y se envía en 5–8 días. Sin stock, sin desperdicio.</span></div>
+        <div><strong>Envío</strong><span id="ship-info"></span></div>
+      </div>
+    </section>
+
+    <!-- ---------- Partners ---------- -->
+    <section class="section" id="partners" aria-labelledby="partners-title">
+      <p class="eyebrow center" id="partners-title">Partners 2027</p>
+      <div class="partners" id="partners-row"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="m-strip" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <img src="assets/logo-navy.png" alt="mdnss · The Cycling Madness" class="footer-logo">
+      <p id="footer-links"></p>
+      <p class="small">© <span id="year"></span> The Cycling Madness · Barcelona</p>
+    </div>
+  </footer>
+
+  <!-- ---------- Inscripción (Netlify Forms) ---------- -->
+  <div class="modal" id="signup" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <button class="modal-x" type="button" data-close aria-label="Cerrar">×</button>
+      <p class="eyebrow" id="signup-kicker">Inscripción</p>
+      <h3 id="signup-title">Apúntate</h3>
+      <form name="inscripcion" id="signup-form" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="inscripcion">
+        <p class="hp"><label>No rellenar <input name="bot-field"></label></p>
+        <label>Ride
+          <select name="ride" id="signup-ride" required></select>
+        </label>
+        <div class="two">
+          <label>Nombre<input name="nombre" required autocomplete="name"></label>
+          <label>Teléfono<input name="telefono" type="tel" autocomplete="tel"></label>
+        </div>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <div class="two">
+          <label>Grupo
+            <select name="grupo">
+              <option>Social · a tu ritmo</option>
+              <option>Medio · 27 km/h</option>
+              <option>Rápido · 30 km/h</option>
+            </select>
+          </label>
+          <label>Talla de maillot
+            <select name="talla"><option>—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          </label>
+        </div>
+        <label>Algo que debamos saber<textarea name="mensaje" rows="2"></textarea></label>
+        <label class="check"><input type="checkbox" name="acepto" value="sí" required> Acepto que mdnss guarde estos datos para organizar el ride.</label>
+        <button class="btn btn-dark btn-wide" type="submit">Enviar inscripción</button>
+        <p class="form-status" role="status"></p>
+      </form>
+      <div class="done" hidden>
+        <p class="done-big">¡Estás dentro!</p>
+        <p>Te escribimos con los detalles antes del ride.</p>
+        <button class="btn btn-line" type="button" id="signup-ics">Añadir a mi calendario</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- Producto ---------- -->
+  <div class="modal" id="product" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="product-title">
+      <button class="modal-x" type="button" data-close aria-label="Cerrar">×</button>
+      <div class="product-view" id="product-view"></div>
+      <div class="product-detail">
+        <p class="eyebrow" id="product-kind"></p>
+        <h3 id="product-title"></h3>
+        <p class="product-tagline" id="product-tagline"></p>
+        <p class="product-price" id="product-price"></p>
+        <div id="product-colors"></div>
+        <label>Talla<select id="product-size"></select></label>
+        <label>Cantidad<input type="number" id="product-qty" min="1" max="10" value="1"></label>
+        <button class="btn btn-dark btn-wide" type="button" id="product-add">Añadir al carrito</button>
+        <p class="small" id="product-ship"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- Carrito y pedido (Netlify Forms) ---------- -->
+  <aside class="drawer" id="cart" hidden aria-labelledby="cart-title">
+    <div class="modal-backdrop" data-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <button class="modal-x" type="button" data-close aria-label="Cerrar">×</button>
+      <h3 id="cart-title">Tu carrito</h3>
+      <div id="cart-items"></div>
+      <div class="cart-sum" id="cart-sum"></div>
+      <form name="pedido" id="order-form" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="pedido">
+        <input type="hidden" name="productos" id="order-items">
+        <input type="hidden" name="total" id="order-total">
+        <p class="hp"><label>No rellenar <input name="bot-field"></label></p>
+        <p class="eyebrow">Datos de envío</p>
+        <label>Nombre<input name="nombre" required autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Dirección<input name="direccion" required autocomplete="street-address"></label>
+        <div class="two">
+          <label>Código postal<input name="cp" required autocomplete="postal-code"></label>
+          <label>Ciudad<input name="ciudad" required autocomplete="address-level2"></label>
+        </div>
+        <label>País<input name="pais" value="España" required autocomplete="country-name"></label>
+        <label class="check"><input type="checkbox" name="recoger" value="sí"> Lo recojo en una salida (sin envío, solo maillots en stock)</label>
+        <button class="btn btn-dark btn-wide" type="submit">Hacer pedido</button>
+        <p class="small">Te enviamos el enlace de pago por email y confirmamos tallas. No se cobra nada ahora.</p>
+        <p class="form-status" role="status"></p>
+      </form>
+      <div class="done" hidden>
+        <p class="done-big">¡Pedido recibido!</p>
+        <p>Te escribimos en menos de 48 h con el enlace de pago y la fecha de envío.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="races.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

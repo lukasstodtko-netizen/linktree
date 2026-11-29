@@ -34,7 +34,9 @@ window.SITE = {
   // Weitere Links (optional). Beispiel:
   // { title: "Tienda", sub: "Maillots y más", url: "https://...", icon: "shop" }
   // Verfügbare Icons: link, shop, youtube, route, heart
-  links: [],
+  links: [
+    { title: "Web y tienda", sub: "Calendario 2027, maillots y merch", url: "web/", icon: "shop" }
+  ],
 
   /*
    * Veranstaltungen

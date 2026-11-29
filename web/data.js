@@ -1,0 +1,155 @@
+/*
+ * ============================================================
+ *  mdnss · The Cycling Madness – Inhalte der Website
+ *  Rides, Shop und Einstellungen. Rennkalender: races.js
+ *  Sprache laut Brand Book: Spanisch. Nie „TCM“ schreiben.
+ * ============================================================
+ */
+window.SITE = {
+  name: "The Cycling Madness",
+  email: "thecyclingmdnss@gmail.com",
+  instagram: "https://www.instagram.com/thecyclingmadness/",
+  strava: "https://www.strava.com/clubs/mdnss",
+  links: "../index.html",
+
+  stats: [
+    { value: "3", label: "años rodando" },
+    { value: "999", label: "ciclistas en Strava" },
+    { value: "4", label: "grandes eventos en 2027" }
+  ],
+
+  partners: [
+    { name: "La Lonja", role: "Patrocinador principal", main: true, url: "", logo: "assets/sponsors/lalonja.svg" },
+    { name: "Gobik", role: "Equipación y eventos", url: "https://gobik.com", logo: "assets/sponsors/gobik.svg" },
+    { name: "Julbo", role: "Cascos, gafas y eventos", url: "https://www.julbo.com", logo: "assets/sponsors/julbo.png" },
+    { name: "MØDE Coffee", role: "Café", url: "https://www.instagram.com/the.mode.coffee/", logo: "assets/sponsors/mode.png" }
+  ],
+
+  /*
+   * Rides und eigene Erlebnisse. Die Anmeldung läuft über das Formular
+   * auf der Seite (Netlify Forms). `external`: zusätzlich ein Link nach außen.
+   * type: "salida" | "evento" | "reto" | "carrera"
+   */
+  rides: [
+    {
+      id: "capsule-bcn-gir-bcn-2026",
+      type: "salida",
+      title: "Capsule Ride BCN–GIR–BCN",
+      date: "2026-12-19",
+      time: "07:30",
+      place: "Salida desde MØDE Coffee",
+      km: 185,
+      elevation: 1300,
+      price: "10 € + un alimento",
+      spots: null,
+      description: "Barcelona – Girona – Barcelona en grupeta. 10 € y un alimento no perecedero para el Banc dels Aliments. Coffee + cookie antes de salir y avituallamientos en ruta.",
+      external: "https://www.grouprides.cc/rides/capsule-ride-barcelona-girona-barcelona-2026-12-19",
+      route: ""
+    },
+    {
+      id: "mallorca-survival-2027",
+      type: "reto",
+      title: "Mallorca Survival",
+      date: "2027-04-10",
+      time: "06:30",
+      place: "Palma → Palma · ferry nocturno desde Barcelona el viernes 9",
+      km: 301.6,
+      elevation: 3832,
+      price: "Precio por confirmar",
+      spots: "20 a 30 plazas",
+      description: "La vuelta a la isla en un día. Incluye ferry de ida, desayuno, avituallamientos, furgoneta de apoyo y maillot del evento de Gobik.",
+      external: "https://mallorcasurvival.netlify.app",
+      route: "assets/mallorca-survival.svg"
+    }
+  ],
+
+  /*
+   * Shop
+   * stock: Maillots, die ihr auf Lager habt (Versand durch euch)
+   * pod:   Print on Demand – wird erst nach der Bestellung gedruckt
+   *        und direkt vom Druckpartner verschickt
+   * price: in Euro. PROVISIONAL – bitte prüfen, bevor die Seite live geht.
+   * stripe: optional ein Stripe Payment Link. Ist er gesetzt, wird direkt
+   *         bezahlt; sonst geht eine Bestellanfrage per Formular an euch.
+   */
+  shop: {
+    currency: "EUR",
+    shipping: { stock: 6, pod: 6, freeFrom: 100 },
+    products: [
+      {
+        id: "maillot-mussara-2026",
+        kind: "stock",
+        name: "Maillot 24H Mussara 2026",
+        tagline: "El maillot del equipo en el 24h del Circuit",
+        price: 85,
+        sizes: ["XS", "S", "M", "L", "XL"],
+        jersey: "tactic_limpio",
+        stripe: ""
+      },
+      {
+        id: "maillot-1",
+        kind: "stock",
+        name: "Maillot #1",
+        tagline: "El primero. Cuadrantes salmon y light blue",
+        price: 85,
+        sizes: ["XS", "S", "M", "L", "XL"],
+        jersey: "original",
+        stripe: ""
+      },
+      {
+        id: "maillot-v3",
+        kind: "stock",
+        name: "Maillot v3 · Muestrario",
+        tagline: "Edición limitada con los patrones de la temporada",
+        price: 85,
+        sizes: ["S", "M", "L"],
+        jersey: "v3",
+        stripe: ""
+      },
+      {
+        id: "hoodie",
+        kind: "pod",
+        name: "Sudadera mdnss",
+        tagline: "Algodón orgánico, logo bordado al pecho",
+        price: 55,
+        sizes: ["S", "M", "L", "XL"],
+        colors: [["Navy", "#162840"], ["Light Blue", "#96d2d9"]],
+        mock: "hoodie",
+        stripe: ""
+      },
+      {
+        id: "tee",
+        kind: "pod",
+        name: "Camiseta The Cycling Madness",
+        tagline: "Para el café de después",
+        price: 28,
+        sizes: ["S", "M", "L", "XL"],
+        colors: [["White", "#ffffff"], ["Navy", "#162840"], ["Salmon", "#ff9e7a"]],
+        mock: "tee",
+        stripe: ""
+      },
+      {
+        id: "cap",
+        kind: "pod",
+        name: "Gorra mdnss",
+        tagline: "Cinco paneles, cierre ajustable",
+        price: 25,
+        sizes: ["Única"],
+        colors: [["Navy", "#162840"], ["White", "#ffffff"]],
+        mock: "cap",
+        stripe: ""
+      },
+      {
+        id: "tote",
+        kind: "pod",
+        name: "Tote bag M",
+        tagline: "Con el patrón M del maillot 2027",
+        price: 18,
+        sizes: ["Única"],
+        colors: [["Natural", "#f3eee4"]],
+        mock: "tote",
+        stripe: ""
+      }
+    ]
+  }
+};

@@ -1,0 +1,611 @@
+(function () {
+  "use strict";
+  const S = window.SITE;
+  const RACES = window.RACES || [];
+  const PLAN = new Set(window.PLAN || []);
+  const FEST = window.FESTIVOS || {};
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => new Intl.NumberFormat("es-ES", { style: "currency", currency: S.shop.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  // Tausenderpunkt auch bei vierstelligen Zahlen (1.300 m+), wie im Brand
+  const num = (n) => new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(n).replace(/ /g, ".");
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const parseDate = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day); };
+  const iso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const MON = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const TYPE_LABEL = { salida: "Salida", evento: "Evento", reto: "Reto", carrera: "Carrera" };
+  const RACE_TYPE = { M: "Master 30", F: "Gran Fondo", G: "Gravel", O: "mdnss" };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const TODAY = iso(today);
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  /* =========================================================
+   *  Maillot en 3D: Vorder- und Rückseite plus Kanten-Schichten,
+   *  die beim Drehen als Stoffdicke sichtbar werden.
+   * ========================================================= */
+  function jersey3d(el, kit, { auto = true, hint = true } = {}) {
+    const front = `assets/kits/${kit}_front.svg`;
+    const back = `assets/kits/${kit}_back.svg`;
+    const layers = [-6, -3, 0, 3, 6].map((z) => `<img class="layer" src="${front}" alt="" style="transform: translateZ(${z}px)">`).join("");
+    el.innerHTML = `<div class="jersey3d"><div class="spin"><img class="face back" src="${back}" alt="">${layers}<img class="face front" src="${front}" alt=""><div class="shadow"></div></div></div>${hint ? `<p class="jersey-hint">Arrastra para girar el maillot</p>` : ""}`;
+    const spin = $(".spin", el);
+    el = $(".jersey3d", el);
+    let ry = -18, rx = -6, vy = auto && !reduced ? 0.35 : 0, drag = null, alive = true;
+    const set = () => { spin.style.setProperty("--ry", `${ry}deg`); spin.style.setProperty("--rx", `${rx}deg`); };
+    set();
+    el.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, ry, rx, t: performance.now() }; el.setPointerCapture(e.pointerId); vy = 0; });
+    el.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      ry = drag.ry + (e.clientX - drag.x) * 0.5;
+      rx = Math.max(-25, Math.min(25, drag.rx - (e.clientY - drag.y) * 0.25));
+      set();
+    });
+    const end = (e) => {
+      if (!drag) return;
+      const dt = Math.max(16, performance.now() - drag.t);
+      vy = reduced ? 0 : Math.max(-4, Math.min(4, ((e.clientX - drag.x) * 0.5) / dt * 16 * 0.15));
+      drag = null;
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    function frame() {
+      if (!alive) return;
+      if (!drag && Math.abs(vy) > 0.01) {
+        ry += vy;
+        if (auto) vy += (0.35 - vy) * 0.02; else vy *= 0.95;
+        rx += (-6 - rx) * 0.04;
+        set();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return { destroy() { alive = false; } };
+  }
+
+  /* =========================================================
+   *  Merch-Mockups (SVG, Farbe frei wählbar)
+   * ========================================================= */
+  const isDark = (hex) => { const c = parseInt(hex.slice(1), 16); return ((c >> 16) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114) / 1000 < 140; };
+  function merchSVG(kind, color) {
+    const logo = isDark(color) ? "assets/logo-white.png" : "assets/logo-navy.png";
+    const edge = isDark(color) ? "rgba(255,255,255,.18)" : "rgba(22,40,64,.22)";
+    const shade = isDark(color) ? "rgba(0,0,0,.18)" : "rgba(22,40,64,.06)";
+    const pid = `mp${Math.random().toString(36).slice(2, 8)}`;
+    const body = {
+      tee: `<path d="M140 52 Q200 82 260 52 L346 92 L376 168 L318 188 L312 360 Q200 372 88 360 L82 188 L24 168 L54 92 Z" fill="${color}" stroke="${edge}" stroke-width="2"/>
+            <path d="M140 52 Q200 92 260 52" fill="none" stroke="${edge}" stroke-width="3"/>
+            <path d="M82 188 L54 92 M318 188 L346 92" stroke="${edge}" stroke-width="2" fill="none"/>
+            <image href="${logo}" x="138" y="128" width="124" height="37"/>`,
+      hoodie: `<path d="M150 64 Q200 30 250 64 L340 104 L384 300 L340 312 L316 196 L314 360 Q200 374 86 360 L84 196 L60 312 L16 300 L60 104 Z" fill="${color}" stroke="${edge}" stroke-width="2"/>
+            <path d="M150 64 Q148 132 200 140 Q252 132 250 64 Q200 40 150 64 Z" fill="${shade}" stroke="${edge}" stroke-width="2"/>
+            <path d="M188 140 L186 190 M212 140 L214 190" stroke="${edge}" stroke-width="3"/>
+            <path d="M136 270 L264 270 L280 330 L120 330 Z" fill="${shade}" stroke="${edge}" stroke-width="2"/>
+            <rect x="86" y="344" width="228" height="16" fill="${shade}"/>
+            <image href="${logo}" x="146" y="196" width="108" height="32"/>`,
+      cap: `<path d="M262 236 Q330 226 384 248 Q378 266 344 272 Q300 270 262 262 Z" fill="${color}" stroke="${edge}" stroke-width="2"/>
+            <path d="M262 250 Q320 248 384 248 Q378 266 344 272 Q300 270 262 262 Z" fill="${shade}"/>
+            <path d="M40 262 Q30 120 170 104 Q262 98 290 176 Q300 214 290 262 Q160 284 40 262 Z" fill="${color}" stroke="${edge}" stroke-width="2"/>
+            <path d="M170 104 Q200 170 196 274 M100 120 Q92 200 104 272" stroke="${edge}" stroke-width="2" fill="none"/>
+            <path d="M40 262 Q160 284 290 262 L290 250 Q160 270 42 248 Z" fill="${shade}"/>
+            <circle cx="170" cy="105" r="6" fill="${shade}" stroke="${edge}"/>
+            <image href="${logo}" x="200" y="176" width="80" height="24"/>`,
+      tote: `<path d="M140 120 Q140 40 200 40 Q260 40 260 120" fill="none" stroke="${shade === "rgba(22,40,64,.06)" ? "#d9d1bf" : edge}" stroke-width="12"/>
+            <rect x="80" y="112" width="240" height="260" fill="${color}" stroke="${edge}" stroke-width="2"/>
+            <defs><pattern id="${pid}" width="27" height="40" patternUnits="userSpaceOnUse"><image href="assets/m-pattern.svg" width="27" height="40"/></pattern></defs>
+            <rect x="80" y="292" width="240" height="40" fill="url(#${pid})"/>
+            <image href="assets/logo-navy.png" x="128" y="170" width="144" height="43"/>`
+    }[kind] || "";
+    return `<svg viewBox="0 0 400 400" role="img" aria-label="${esc(kind)}">${body}</svg>`;
+  }
+
+  /* =========================================================
+   *  Netlify Forms
+   * ========================================================= */
+  async function submitForm(form) {
+    const body = new URLSearchParams(new FormData(form)).toString();
+    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  }
+
+  /* =========================================================
+   *  Kalender-Export (.ics)
+   * ========================================================= */
+  function ics(items) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const ymd = (d) => d.replace(/-/g, "");
+    const next = (d) => { const x = parseDate(d); x.setDate(x.getDate() + 1); return ymd(iso(x)); };
+    const clean = (s) => String(s || "").replace(/[,;\\]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//mdnss//The Cycling Madness//ES", "CALSCALE:GREGORIAN", "X-WR-CALNAME:mdnss"];
+    items.forEach((it) => {
+      lines.push("BEGIN:VEVENT", `UID:${it.id}@mdnss`, `DTSTAMP:${stamp}`);
+      if (it.time) {
+        const [h, m] = it.time.split(":");
+        lines.push(`DTSTART;TZID=Europe/Madrid:${ymd(it.a)}T${pad2(h)}${pad2(m)}00`, `DURATION:PT8H`);
+      } else {
+        lines.push(`DTSTART;VALUE=DATE:${ymd(it.a)}`, `DTEND;VALUE=DATE:${next(it.b || it.a)}`);
+      }
+      lines.push(`SUMMARY:${clean(it.n)}`, `LOCATION:${clean(it.lugar)}`, `DESCRIPTION:${clean(it.desc)}`, "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  }
+  function download(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* =========================================================
+   *  Daten zusammenführen
+   * ========================================================= */
+  const rides = S.rides.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const upcomingRides = rides.filter((r) => r.date >= TODAY);
+  const rideItems = rides.map((r) => ({ id: r.id, a: r.date, b: r.date, n: r.title, t: "O", own: true, lugar: r.place, time: r.time, desc: r.description, ride: r }));
+  const raceItems = RACES.filter((r) => r.a).map((r) => ({ ...r, own: false, plan: PLAN.has(r.id), desc: [r.serie, r.dist, r.notas].filter(Boolean).join(" · ") }));
+
+  /* =========================================================
+   *  Hero, Zahlen, Partner, Footer
+   * ========================================================= */
+  jersey3d($("#hero-jersey"), "tactic_limpio");
+
+  function renderStats() {
+    $("#stats").innerHTML = S.stats.map((s) => `<div class="stat"><span class="value" data-count="${esc(s.value)}">${esc(s.value)}</span><span class="label">${esc(s.label)}</span></div>`).join("");
+  }
+  function countUp(el) {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target) || reduced) return;
+    const t0 = performance.now(), dur = 1200;
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = num(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  function renderPartners() {
+    $("#partners-row").innerHTML = S.partners.map((p) => {
+      const inner = `<img src="${esc(p.logo)}" alt="${esc(p.name)}" loading="lazy"><span>${esc(p.role)}</span>`;
+      const cls = `partner${p.main ? " main" : ""}`;
+      return p.url ? `<a class="${cls}" href="${esc(p.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+    }).join("");
+  }
+  function renderFooter() {
+    $("#year").textContent = new Date().getFullYear();
+    $("#strava-link").href = S.strava;
+    $("#footer-links").innerHTML = `<a href="${esc(S.instagram)}" target="_blank" rel="noopener">Instagram</a> · <a href="${esc(S.strava)}" target="_blank" rel="noopener">Strava</a> · <a href="mailto:${esc(S.email)}">${esc(S.email)}</a> · <a href="${esc(S.links)}">Links</a>`;
+  }
+
+  /* =========================================================
+   *  Rides
+   * ========================================================= */
+  function rideFacts(r) {
+    const d = parseDate(r.date);
+    return [
+      `${DAYS[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}${r.time ? ` · ${r.time} h` : ""}`,
+      r.km ? `${num(r.km)} km${r.elevation ? ` · ${num(r.elevation)} m+` : ""}` : "",
+      r.price || ""
+    ].filter(Boolean);
+  }
+  function renderNext() {
+    const r = upcomingRides[0];
+    const el = $("#next");
+    if (!r) { el.remove(); return; }
+    const d = parseDate(r.date);
+    el.innerHTML = `
+      <div class="reveal">
+        <p class="eyebrow">Lo siguiente · ${TYPE_LABEL[r.type] || "Ride"}</p>
+        <div class="big-date">${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}</div>
+        <h3>${esc(r.title)}</h3>
+      </div>
+      <div class="reveal">
+        <div class="facts">${rideFacts(r).map((f) => `<span>${esc(f)}</span>`).join("")}${r.place ? `<span>${esc(r.place)}</span>` : ""}</div>
+        <div class="next-actions">
+          <button class="btn btn-dark" type="button" data-signup="${esc(r.id)}">Apúntate</button>
+          <div class="countdown" id="countdown" aria-label="Cuenta atrás"></div>
+        </div>
+      </div>`;
+    const target = new Date(`${r.date}T${r.time || "08:00"}:00`);
+    const cd = $("#countdown");
+    const tick = () => {
+      let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      const dd = Math.floor(s / 86400); s -= dd * 86400;
+      const hh = Math.floor(s / 3600); s -= hh * 3600;
+      const mm = Math.floor(s / 60);
+      cd.innerHTML = [[dd, "días"], [hh, "horas"], [mm, "min"]].map(([v, l]) => `<div><b>${pad2(v)}</b><small>${l}</small></div>`).join("");
+    };
+    tick(); setInterval(tick, 30000);
+  }
+  function renderRides() {
+    $("#ride-list").innerHTML = upcomingRides.map((r) => {
+      const d = parseDate(r.date);
+      return `<article class="ride tilt accent-${esc(r.type)} reveal">
+        <div class="when"><span class="day">${pad2(d.getDate())} ${MON[d.getMonth()]}</span><span class="type">${esc(TYPE_LABEL[r.type] || "Ride")}</span></div>
+        <h3>${esc(r.title)}</h3>
+        <div class="meta">${rideFacts(r).map((f) => `<span>${esc(f)}</span>`).join("")}</div>
+        <p>${esc(r.description)}</p>
+        ${r.spots ? `<p><strong>${esc(r.spots)}</strong></p>` : ""}
+        ${r.route ? `<img class="route" src="${esc(r.route)}" alt="Ruta de ${esc(r.title)}" loading="lazy">` : ""}
+        <div class="actions">
+          <button class="btn btn-dark btn-small" type="button" data-signup="${esc(r.id)}">Apúntate</button>
+          ${r.external ? `<a class="btn btn-line btn-small" href="${esc(r.external)}" target="_blank" rel="noopener">Más info</a>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  /* ---------- Modal-Grundlagen ---------- */
+  let lastFocus = null;
+  function openModal(el) {
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    const f = el.querySelector("input:not([type=hidden]), select, button:not(.modal-x)");
+    if (f) setTimeout(() => f.focus(), 50);
+  }
+  function closeModal(el) {
+    el.hidden = true;
+    document.body.style.overflow = "";
+    if (el.onclose) el.onclose();
+    if (lastFocus) lastFocus.focus();
+  }
+  $$(".modal, .drawer").forEach((m) => m.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeModal(m); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".modal:not([hidden]), .drawer:not([hidden])").forEach(closeModal); });
+
+  /* ---------- Inscripción ---------- */
+  const signup = $("#signup");
+  const signupForm = $("#signup-form");
+  $("#signup-ride").innerHTML = upcomingRides.map((r) => `<option value="${esc(r.title)} · ${esc(r.date)}" data-id="${esc(r.id)}">${esc(r.title)} · ${parseDate(r.date).getDate()} ${MON[parseDate(r.date).getMonth()]}</option>`).join("");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-signup]");
+    if (!b) return;
+    const sel = $("#signup-ride");
+    const opt = $$("option", sel).find((o) => o.dataset.id === b.dataset.signup);
+    if (opt) sel.value = opt.value;
+    signupForm.hidden = false;
+    $(".done", signup).hidden = true;
+    $(".form-status", signupForm).textContent = "";
+    openModal(signup);
+  });
+  signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = $(".form-status", signupForm);
+    if (!signupForm.reportValidity()) return;
+    const btn = $("button[type=submit]", signupForm);
+    btn.disabled = true; status.className = "form-status"; status.textContent = "Enviando…";
+    try {
+      await submitForm(signupForm);
+      signupForm.hidden = true;
+      $(".done", signup).hidden = false;
+      const id = $("#signup-ride").selectedOptions[0]?.dataset.id;
+      signup.dataset.ride = id || "";
+      signupForm.reset();
+    } catch (err) {
+      status.className = "form-status err";
+      status.innerHTML = `No se pudo enviar. Escríbenos a <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>.`;
+    } finally { btn.disabled = false; }
+  });
+  $("#signup-ics").addEventListener("click", () => {
+    const it = rideItems.find((x) => x.id === signup.dataset.ride);
+    if (it) download(`${it.id}.ics`, ics([it]));
+  });
+
+  /* =========================================================
+   *  Carreras
+   * ========================================================= */
+  function renderRaces() {
+    const list = raceItems.filter((r) => r.plan).sort((a, b) => a.a.localeCompare(b.a));
+    $("#race-grid").innerHTML = list.map((r) => {
+      const d = parseDate(r.a), e = parseDate(r.b);
+      const range = r.b !== r.a ? `${pad2(d.getDate())}–${pad2(e.getDate())}` : pad2(d.getDate());
+      const month = d.getMonth() !== e.getMonth() ? `${MON[d.getMonth()]} – ${MON[e.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      return `<article class="race tilt t-${esc(r.t)} reveal">
+        <div class="rdate">${range}</div>
+        <div class="rmonth">${month}</div>
+        <h3>${esc(r.n)}</h3>
+        <div class="rplace">${esc(r.lugar)}</div>
+        <span class="chip">${esc(RACE_TYPE[r.t])}</span>${r.estado === "P" ? `<span class="prov">Fecha provisional</span>` : ""}
+      </article>`;
+    }).join("");
+  }
+
+  /* =========================================================
+   *  Calendario
+   * ========================================================= */
+  const cal = { mode: "plan", view: "month", y: today.getFullYear(), m: today.getMonth(), sel: null };
+  try { const v = localStorage.getItem("mdnss-cal-view"); if (v === "list" || v === "month") cal.view = v; } catch (e) {}
+  const calItems = () => rideItems.concat(raceItems.filter((r) => cal.mode === "all" || r.plan));
+  // Start im Monat des nächsten Termins aus unserem Plan
+  const firstUp = calItems().filter((e) => e.b >= TODAY).sort((a, b) => a.a.localeCompare(b.a))[0];
+  if (firstUp && firstUp.a > TODAY) { const d = parseDate(firstUp.a); cal.y = d.getFullYear(); cal.m = d.getMonth(); }
+  const onDay = (list, day) => list.filter((e) => e.a <= day && e.b >= day);
+
+  function renderCal() {
+    $("#cal-plan").setAttribute("aria-pressed", cal.mode === "plan");
+    $("#cal-all").setAttribute("aria-pressed", cal.mode === "all");
+    $("#cal-month").setAttribute("aria-pressed", cal.view === "month");
+    $("#cal-list").setAttribute("aria-pressed", cal.view === "list");
+    const items = calItems();
+    const box = $("#cal");
+    if (cal.view === "list") {
+      const rows = items.filter((e) => e.b >= TODAY).sort((a, b) => a.a.localeCompare(b.a));
+      let cur = "";
+      box.innerHTML = `<div class="cal-list">${rows.map((e) => {
+        const d = parseDate(e.a);
+        const mk = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+        const head = mk !== cur ? `<div class="mrow">${(cur = mk)}</div>` : "";
+        return `${head}<div class="row t-${e.t}"><b>${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()]}</b><div><strong>${esc(e.n)}</strong><span>${esc(e.lugar)}</span></div><span class="tag t-${e.t}">${esc(e.own ? "mdnss" : RACE_TYPE[e.t])}</span></div>`;
+      }).join("")}</div>`;
+    } else {
+      const first = new Date(cal.y, cal.m, 1);
+      const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+      const last = new Date(cal.y, cal.m + 1, 0);
+      let cells = "";
+      for (let d = new Date(start); d <= last || d.getDay() !== 1; d.setDate(d.getDate() + 1)) {
+        const key = iso(d);
+        const evs = onDay(items, key);
+        const cls = ["cell", d.getMonth() !== cal.m ? "out" : "", key === TODAY ? "today" : "", FEST[key] ? "fest" : ""].join(" ");
+        cells += `<div class="${cls}" title="${esc(FEST[key] || "")}"><span class="num">${d.getDate()}</span>${evs.slice(0, 3).map((e) => `<button type="button" class="ev t-${e.t}${e.own ? " own" : ""}" data-ev="${esc(e.id)}" data-day="${key}" title="${esc(e.n)}">${esc(e.n)}</button>`).join("")}${evs.length > 3 ? `<button type="button" class="ev" data-day="${key}" style="--chip:transparent">+${evs.length - 3}</button>` : ""}</div>`;
+      }
+      const count = items.filter((e) => e.a <= iso(last) && e.b >= iso(first)).length;
+      box.innerHTML = `
+        <div class="cal-head"><h3>${MONTHS[cal.m]} ${cal.y}</h3><div class="cal-nav"><button type="button" id="cal-prev" aria-label="Mes anterior">‹</button><button type="button" id="cal-next" aria-label="Mes siguiente">›</button></div></div>
+        <p class="small" style="margin:-4px 0 12px">${count} ${count === 1 ? "evento" : "eventos"} este mes</p>
+        <div class="cal-grid">${["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((d) => `<div class="dow">${d}</div>`).join("")}${cells}</div>
+        <div id="day-pop"></div>`;
+      $("#cal-prev").onclick = () => { const d = new Date(cal.y, cal.m - 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCal(); };
+      $("#cal-next").onclick = () => { const d = new Date(cal.y, cal.m + 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCal(); };
+      if (cal.sel) showDay(cal.sel);
+    }
+    $("#cal-legend").innerHTML = `<span><i class="own"></i>Rides mdnss</span><span class="t-F"><i></i>Gran Fondo</span><span class="t-G"><i></i>Gravel</span><span class="t-M"><i></i>Master 30</span>`;
+  }
+  function showDay(day) {
+    cal.sel = day;
+    const evs = onDay(calItems(), day);
+    const d = parseDate(day);
+    const pop = $("#day-pop");
+    if (!pop) return;
+    pop.innerHTML = `<div class="day-pop"><h4>${DAYS[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}${FEST[day] ? ` · ${esc(FEST[day])}` : ""}</h4>${evs.map((e) => `
+      <div class="item"><strong>${esc(e.n)}</strong><span>${esc(e.lugar)}${e.own ? "" : ` · ${esc(RACE_TYPE[e.t])}${e.estado === "P" ? " · fecha provisional" : ""}`}</span>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}
+      ${e.own && e.a >= TODAY ? `<button class="btn btn-dark btn-small" type="button" data-signup="${esc(e.id)}" style="margin-top:10px">Apúntate</button>` : ""}</div>`).join("") || `<p class="small">Nada este día.</p>`}</div>`;
+  }
+  $("#cal").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (b) showDay(b.dataset.day); });
+  $("#cal-plan").onclick = () => { cal.mode = "plan"; renderCal(); };
+  $("#cal-all").onclick = () => { cal.mode = "all"; renderCal(); };
+  $("#cal-month").onclick = () => { cal.view = "month"; try { localStorage.setItem("mdnss-cal-view", "month"); } catch (e) {} renderCal(); };
+  $("#cal-list").onclick = () => { cal.view = "list"; try { localStorage.setItem("mdnss-cal-view", "list"); } catch (e) {} renderCal(); };
+  $("#cal-ics").onclick = () => {
+    const items = rideItems.concat(raceItems.filter((r) => r.plan)).filter((e) => e.b >= TODAY);
+    download("mdnss-calendario.ics", ics(items));
+    toast("Calendario descargado");
+  };
+
+  /* =========================================================
+   *  Tienda
+   * ========================================================= */
+  const products = S.shop.products;
+  const byId = (id) => products.find((p) => p.id === id);
+  let shopFilter = "all";
+  function productThumb(p, color) {
+    if (p.jersey) return `<img src="assets/kits/${p.jersey}_front.svg" alt="">`;
+    return merchSVG(p.mock, color || p.colors[0][1]);
+  }
+  function renderShop() {
+    $("#ship-info").textContent = `Península ${money(S.shop.shipping.stock)}. Gratis a partir de ${money(S.shop.shipping.freeFrom)}.`;
+    $("#product-grid").innerHTML = products.filter((p) => shopFilter === "all" || p.kind === shopFilter).map((p) => `
+      <button class="product tilt reveal in" type="button" data-product="${esc(p.id)}">
+        <div class="shot">
+          ${p.jersey ? `<div class="flip"><img src="assets/kits/${p.jersey}_front.svg" alt="${esc(p.name)} delante" loading="lazy"><img src="assets/kits/${p.jersey}_back.svg" alt="" loading="lazy"></div>` : merchSVG(p.mock, p.colors[0][1])}
+          <span class="badge${p.kind === "pod" ? " pod" : ""}">${p.kind === "pod" ? "Bajo demanda" : "En stock"}</span>
+        </div>
+        <div class="info">
+          <div><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p>${p.colors ? `<div class="swatches">${p.colors.map((c) => `<i style="background:${c[1]}" title="${esc(c[0])}"></i>`).join("")}</div>` : ""}</div>
+          <span class="price">${money(p.price)}</span>
+        </div>
+      </button>`).join("");
+    bindTilt();
+  }
+  $$(".shop-tabs button").forEach((b) => b.addEventListener("click", () => {
+    shopFilter = b.dataset.filter;
+    $$(".shop-tabs button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    renderShop();
+  }));
+
+  const productModal = $("#product");
+  let current = null, viewer = null;
+  function openProduct(id) {
+    const p = byId(id);
+    if (!p) return;
+    current = { p, color: p.colors ? p.colors[0] : null };
+    $("#product-kind").textContent = p.kind === "pod" ? "Merch · bajo demanda" : "Maillot · en stock";
+    $("#product-title").textContent = p.name;
+    $("#product-tagline").textContent = p.tagline;
+    $("#product-price").textContent = money(p.price);
+    $("#product-size").innerHTML = p.sizes.map((s) => `<option>${esc(s)}</option>`).join("");
+    $("#product-size").closest("label").hidden = p.sizes.length === 1;
+    $("#product-qty").value = 1;
+    $("#product-ship").textContent = p.kind === "pod" ? "Se imprime al pedirlo · envío en 5–8 días." : "En stock · envío en 2–4 días o recógelo en una salida.";
+    const view = $("#product-view");
+    if (viewer) viewer.destroy();
+    view.className = "product-view";
+    if (p.jersey) { viewer = jersey3d(view, p.jersey, { auto: true }); }
+    else { viewer = null; view.innerHTML = merchSVG(p.mock, current.color[1]); }
+    $("#product-colors").innerHTML = p.colors && p.colors.length > 1 ? `<label>Color · <span id="color-name">${esc(current.color[0])}</span></label><div class="color-pick">${p.colors.map((c, i) => `<button type="button" style="background:${c[1]}" aria-label="${esc(c[0])}" aria-pressed="${i === 0}" data-color="${i}"></button>`).join("")}</div>` : "";
+    const add = $("#product-add");
+    if (p.stripe) { add.textContent = "Comprar ahora"; add.dataset.stripe = p.stripe; } else { add.textContent = "Añadir al carrito"; delete add.dataset.stripe; }
+    openModal(productModal);
+  }
+  productModal.onclose = () => { if (viewer) { viewer.destroy(); viewer = null; } };
+  $("#product-colors").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-color]");
+    if (!b || !current) return;
+    current.color = current.p.colors[Number(b.dataset.color)];
+    $$("[data-color]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    $("#color-name").textContent = current.color[0];
+    $("#product-view").innerHTML = merchSVG(current.p.mock, current.color[1]);
+  });
+  $("#product-grid").addEventListener("click", (e) => { const b = e.target.closest("[data-product]"); if (b) openProduct(b.dataset.product); });
+  $("#product-add").addEventListener("click", (e) => {
+    if (e.currentTarget.dataset.stripe) { window.open(e.currentTarget.dataset.stripe, "_blank", "noopener"); return; }
+    const qty = Math.max(1, Math.min(10, Number($("#product-qty").value) || 1));
+    addToCart({ id: current.p.id, size: $("#product-size").value, color: current.color ? current.color[0] : "", qty });
+    closeModal(productModal);
+    toast(`${current.p.name} añadido al carrito`);
+  });
+
+  /* ---------- Carrito ---------- */
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem("mdnss-cart") || "[]").filter((l) => byId(l.id)); } catch (e) { cart = []; }
+  const saveCart = () => { try { localStorage.setItem("mdnss-cart", JSON.stringify(cart)); } catch (e) {} };
+  function addToCart(item) {
+    const same = cart.find((l) => l.id === item.id && l.size === item.size && l.color === item.color);
+    if (same) same.qty = Math.min(10, same.qty + item.qty); else cart.push(item);
+    saveCart(); renderCart();
+    const c = $("#cart-count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  }
+  function totals() {
+    const sub = cart.reduce((s, l) => s + byId(l.id).price * l.qty, 0);
+    const pickup = $("#order-form [name=recoger]").checked;
+    const hasPod = cart.some((l) => byId(l.id).kind === "pod");
+    const hasStock = cart.some((l) => byId(l.id).kind === "stock");
+    let ship = 0;
+    if (sub < S.shop.shipping.freeFrom) {
+      if (hasPod) ship += S.shop.shipping.pod;
+      if (hasStock && !pickup) ship += S.shop.shipping.stock;
+    }
+    return { sub, ship, total: sub + ship };
+  }
+  function renderCart() {
+    $("#cart-count").textContent = cart.reduce((s, l) => s + l.qty, 0);
+    const items = $("#cart-items");
+    const form = $("#order-form");
+    if (!cart.length) {
+      items.innerHTML = `<p class="empty">Tu carrito está vacío. <a href="#tienda" data-close>Ver la tienda</a></p>`;
+      $("#cart-sum").innerHTML = "";
+      form.hidden = true;
+      return;
+    }
+    form.hidden = false;
+    items.innerHTML = cart.map((l, i) => {
+      const p = byId(l.id);
+      const color = p.colors ? (p.colors.find((c) => c[0] === l.color) || p.colors[0])[1] : null;
+      return `<div class="cart-line"><div class="thumb">${productThumb(p, color)}</div>
+        <div><strong>${esc(p.name)}</strong><span>${[l.size !== "Única" ? `Talla ${l.size}` : "", l.color].filter(Boolean).map(esc).join(" · ")}</span>
+          <div class="qty"><button type="button" data-q="${i}" data-d="-1" aria-label="Menos">−</button><span>${l.qty}</span><button type="button" data-q="${i}" data-d="1" aria-label="Más">+</button></div></div>
+        <strong>${money(p.price * l.qty)}</strong></div>`;
+    }).join("");
+    const t = totals();
+    $("#cart-sum").innerHTML = `<span>Subtotal</span><span>${money(t.sub)}</span><span>Envío</span><span>${t.ship ? money(t.ship) : "Gratis"}</span><span class="total">Total</span><span class="total">${money(t.total)}</span>`;
+    $("#order-items").value = cart.map((l) => { const p = byId(l.id); return `${l.qty}× ${p.name}${l.size !== "Única" ? ` (${l.size})` : ""}${l.color ? ` ${l.color}` : ""} [${p.kind === "pod" ? "bajo demanda" : "stock"}] ${money(p.price * l.qty)}`; }).join("\n");
+    $("#order-total").value = `${money(t.total)} (envío ${t.ship ? money(t.ship) : "gratis"})`;
+  }
+  $("#cart-items").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-q]");
+    if (!b) return;
+    const l = cart[Number(b.dataset.q)];
+    l.qty += Number(b.dataset.d);
+    if (l.qty <= 0) cart.splice(Number(b.dataset.q), 1);
+    saveCart(); renderCart();
+  });
+  $("#order-form [name=recoger]").addEventListener("change", renderCart);
+  $("#cart-open").addEventListener("click", () => {
+    renderCart();
+    $("#order-form").hidden = !cart.length;
+    $(".done", $("#cart")).hidden = true;
+    openModal($("#cart"));
+  });
+  $("#order-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const status = $(".form-status", form);
+    if (!form.reportValidity()) return;
+    renderCart();
+    const btn = $("button[type=submit]", form);
+    btn.disabled = true; status.className = "form-status"; status.textContent = "Enviando…";
+    try {
+      await submitForm(form);
+      cart = []; saveCart();
+      form.reset(); form.hidden = true;
+      $("#cart-items").innerHTML = ""; $("#cart-sum").innerHTML = "";
+      $("#cart-count").textContent = "0";
+      $(".done", $("#cart")).hidden = false;
+    } catch (err) {
+      status.className = "form-status err";
+      status.innerHTML = `No se pudo enviar el pedido. Escríbenos a <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>.`;
+    } finally { btn.disabled = false; }
+  });
+
+  /* =========================================================
+   *  Animationen: Reveal, Tilt, Zahlen, M, aktive Navigation
+   * ========================================================= */
+  function bindTilt() {
+    if (reduced || !window.matchMedia("(hover: hover)").matches) return;
+    $$(".tilt:not([data-tilt])").forEach((el) => {
+      el.dataset.tilt = "1";
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateZ(6px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+  }
+  function reveal() {
+    const els = $$(".reveal:not(.in)");
+    if (reduced || !("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("in")); $$("[data-count]").forEach((el) => el.textContent = el.dataset.count); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      io.unobserve(en.target);
+    }), { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
+    // Sicherheitsnetz: was beim Laden schon sichtbar ist, sicher einblenden
+    setTimeout(() => $$(".reveal:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("in"); }), 2500);
+    const sio = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      $$("[data-count]", en.target).forEach(countUp);
+      sio.unobserve(en.target);
+    }), { threshold: 0.4 });
+    sio.observe($("#stats"));
+  }
+  function scrollFx() {
+    const strips = $$(".m-strip");
+    const links = $$(".nav nav a");
+    const sections = links.map((a) => $(a.getAttribute("href")));
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        if (!reduced) strips.forEach((s) => { s.style.backgroundPositionX = `${-window.scrollY * 0.5}px`; });
+        const y = window.scrollY + 120;
+        let on = -1;
+        sections.forEach((s, i) => { if (s && s.offsetTop <= y) on = i; });
+        links.forEach((a, i) => a.classList.toggle("on", i === on));
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
+  renderStats();
+  renderNext();
+  renderRides();
+  renderRaces();
+  renderCal();
+  renderShop();
+  renderCart();
+  renderPartners();
+  renderFooter();
+  reveal();
+  bindTilt();
+  scrollFx();
+})();
