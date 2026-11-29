@@ -317,6 +317,43 @@
     return new Promise((res) => c.toBlob(res, "image/png"));
   }
 
+  // ---------- Hero: Fotos in Farbblöcken, folgen dem Zeiger (3D-Parallax) ----------
+  function renderHeroArt() {
+    const art = $("#hero-art");
+    if (!art || reduced) return;
+    const layers = $$("[data-depth]", art);
+    let raf = 0, tx = 0, ty = 0;
+    const apply = () => {
+      raf = 0;
+      art.style.setProperty("--rx", `${(-ty * 6).toFixed(2)}deg`);
+      art.style.setProperty("--ry", `${(tx * 8).toFixed(2)}deg`);
+      layers.forEach((l) => { const d = +l.dataset.depth; l.style.translate = `${(tx * d * .5).toFixed(1)}px ${(ty * d * .5).toFixed(1)}px`; });
+    };
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5;
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+  }
+
+  // ---------- Nuestras locuras ----------
+  function renderLocuras() {
+    const el = $("#locuras-list");
+    const list = S.locuras || [];
+    if (!el || !list.length) { if (el) el.closest("section").remove(); return; }
+    el.innerHTML = list.map((l, i) => `<li class="locura" data-tag="${esc(l.tag)}" style="--i:${i}">
+      <span class="loc-n">${pad2(i + 1)}</span>
+      <span class="loc-name">${esc(l.name)}</span>
+      <span class="loc-tag">${esc(TYPE_LABEL[l.tag] || "")}</span>
+      ${l.photo ? `<img class="loc-photo" src="${esc(l.photo)}" alt="" loading="lazy">` : ""}
+    </li>`).join("");
+    // Auf dem Handy leuchten die Zeilen nacheinander beim Scrollen auf
+    if ("IntersectionObserver" in window && matchMedia("(hover: none)").matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("lit", e.isIntersecting)), { rootMargin: "-45% 0px -45% 0px" });
+      $$(".locura", el).forEach((li) => io.observe(li));
+    }
+  }
+
   // ---------- Quiz: ¿Qué locura es la tuya? ----------
   const QUIZ = [
     { q: "Sábado, 7:00. Suena el despertador.", a: [
@@ -960,6 +997,8 @@
     }, { passive: true });
   }
 
+  renderHeroArt();
+  renderLocuras();
   renderBib();
   renderMarquee();
   renderStats();

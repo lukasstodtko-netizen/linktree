@@ -37,14 +37,71 @@
 
   <main id="top">
     <!-- ---------- Hero ---------- -->
-    <section class="hero">
-      <div class="hero-text reveal">
-        <p class="eyebrow">Barcelona · since 2023</p>
-        <h1>The Cycling<br>Madness</h1>
-        <p class="lead">Salidas, retos y carreras. Una grupeta que rueda junta y se apunta a todas las locuras.</p>
+    <section class="hero2" aria-labelledby="hero-title">
+      <div class="hero2-text">
+        <p class="eyebrow">Barcelona · comunidad ciclista</p>
+        <h1 class="statement" id="hero-title">
+          <span class="ln"><span class="w">Salimos</span></span>
+          <span class="ln"><span class="w">a rodar.</span></span>
+          <span class="ln"><span class="w">Volvemos con</span></span>
+          <span class="ln"><span class="w hl">historias.</span></span>
+        </h1>
+        <p class="lead">No somos un club ni un equipo de carreras. Creamos experiencias: salidas, retos y carreras que se viven en grupeta.</p>
+        <div class="hero-cta">
+          <a class="btn btn-dark" href="#rides">Rueda con nosotros</a>
+          <a class="btn btn-line" href="#quiz">¿Qué locura es la tuya?</a>
+        </div>
         <div class="hero-next" id="hero-next"></div>
       </div>
 
+      <div class="hero2-art" id="hero-art" aria-hidden="true">
+        <div class="blk blk-blue" data-depth="10"></div>
+        <div class="blk blk-salmon" data-depth="16"></div>
+        <figure class="ph ph-main" data-depth="26"><img src="assets/photos/sonrisas.webp" alt=""></figure>
+        <figure class="ph ph-top" data-depth="40"><img src="assets/photos/torre.webp" alt=""></figure>
+        <figure class="ph ph-bot" data-depth="34"><img src="assets/photos/circuit-grupo.webp" alt=""></figure>
+        <div class="seal" data-depth="60">
+          <svg viewBox="0 0 200 200"><defs><path id="seal-path" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+            <text><textPath href="#seal-path" textLength="458" lengthAdjust="spacingAndGlyphs">THE CYCLING MADNESS · BARCELONA · </textPath></text></svg>
+          <img src="assets/logo-navy.png" alt="">
+        </div>
+      </div>
+    </section>
+
+    <!-- Fotoband: die Leute zuerst -->
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+    <!-- ---------- Nuestras locuras ---------- -->
+    <section class="section locuras-wrap" id="locuras" aria-labelledby="loc-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Experiencias, no solo salidas</p>
+        <h2 id="loc-title">Nuestras locuras</h2>
+      </div>
+      <ol class="locuras" id="locuras-list"></ol>
+    </section>
+
+    <div class="m-strip" aria-hidden="true"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <!-- ---------- Rides ---------- -->
+    <section class="section" id="rides" aria-labelledby="rides-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Rides y experiencias</p>
+        <h2 id="rides-title">Apúntate</h2>
+      </div>
+      <div class="next" id="next"></div>
+      <div class="ride-list" id="ride-list"></div>
+      <p class="note reveal">Salidas sociales cada semana en el <a id="strava-link" href="#" target="_blank" rel="noopener">club de Strava</a>.</p>
+    </section>
+
+    <!-- ---------- Tu dorsal ---------- -->
+    <section class="section dorsal" id="dorsal" aria-labelledby="dorsal-title">
+      <div class="dorsal-text reveal">
+        <p class="eyebrow">Para tus stories</p>
+        <h2 id="dorsal-title">Ponte el dorsal</h2>
+        <p class="lead">Escribe tu nombre, tira el dado y comparte tu dorsal del próximo plan. Etiqueta a quien se viene contigo.</p>
+      </div>
       <!-- Tu dorsal: escribe tu nombre, compártelo en stories, apúntate -->
       <div class="bib-zone reveal">
         <div class="bib-stage" id="bib-stage">
@@ -71,24 +128,6 @@
           </div>
         </form>
       </div>
-    </section>
-
-    <!-- Fotoband: die Leute zuerst -->
-    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
-
-    <div class="m-strip" aria-hidden="true"></div>
-
-    <div class="stats" id="stats"></div>
-
-    <!-- ---------- Rides ---------- -->
-    <section class="section" id="rides" aria-labelledby="rides-title">
-      <div class="section-head reveal">
-        <p class="eyebrow">Rides y experiencias</p>
-        <h2 id="rides-title">Apúntate</h2>
-      </div>
-      <div class="next" id="next"></div>
-      <div class="ride-list" id="ride-list"></div>
-      <p class="note reveal">Salidas sociales cada semana en el <a id="strava-link" href="#" target="_blank" rel="noopener">club de Strava</a>.</p>
     </section>
 
     <!-- ---------- Quiz ---------- -->

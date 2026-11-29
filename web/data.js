@@ -54,6 +54,21 @@ window.SITE = {
   ],
 
   /*
+   * Nuestras locuras: Signature-Erlebnisse (aus dem Brand Book).
+   * tag: salida | evento | reto | carrera · photo: optional ein Bild aus assets/photos
+   */
+  locuras: [
+    { name: "Chasing Toblerone", tag: "reto" },
+    { name: "BCN–VLC en menos de 12 h", tag: "reto", photo: "assets/photos/circuit-grupo.webp" },
+    { name: "Volta a Mallorca", tag: "reto" },
+    { name: "Mussara 24 h", tag: "reto" },
+    { name: "Etapa de la Volta a Catalunya", tag: "evento" },
+    { name: "Capsule Rides", tag: "salida", photo: "assets/photos/sonrisas.webp" },
+    { name: "Social Rides", tag: "salida", photo: "assets/photos/torre.webp" },
+    { name: "Racing", tag: "carrera" }
+  ],
+
+  /*
    * Rides und eigene Erlebnisse.
    * signup: Link zur Anmeldung (z. B. GroupRides). Leer = Formular auf der Seite.
    * external: optional ein zusätzlicher Info-Link.
