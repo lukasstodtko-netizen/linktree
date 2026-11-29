@@ -20,6 +20,32 @@ window.SITE = {
     { value: "4", label: "grandes eventos en 2027" }
   ],
 
+  /*
+   * Comunidad
+   * stravaWidget: optional der Embed-Link aus Strava (Club → Teilen → Widget),
+   *               z. B. "https://www.strava.com/clubs/1192662/latest-rides/abc123?show_rides=true"
+   * video.id:     YouTube-Video-ID (der Teil nach „watch?v=“). Leer = Bereich ausgeblendet.
+   * instagramPosts: Links zu einzelnen Posts, die als Instagram-Einbettung erscheinen.
+   */
+  club: {
+    name: "The Cycling Madness",
+    id: 1192662,
+    members: 999,
+    events: "https://www.strava.com/clubs/1192662/group_events",
+    stravaWidget: ""
+  },
+  video: {
+    id: "",
+    title: "BCN–VLC: de Barcelona a Valencia en menos de 12 horas"
+  },
+  photos: [
+    { src: "assets/photos/circuit-grupo.webp", alt: "Grupeta mdnss rodando en el Circuit de Barcelona-Catalunya" },
+    { src: "assets/photos/sonrisas.webp", alt: "Tres ciclistas mdnss sonriendo al frente del grupo" },
+    { src: "assets/photos/torre.webp", alt: "Pelotón mdnss en fila bajo la torre Welcome del circuito" }
+  ],
+  instagramHandle: "thecyclingmadness",
+  instagramPosts: [],
+
   partners: [
     { name: "La Lonja", role: "Patrocinador principal", main: true, url: "", logo: "assets/sponsors/lalonja.svg" },
     { name: "Gobik", role: "Equipación y eventos", url: "https://gobik.com", logo: "assets/sponsors/gobik.svg" },
@@ -90,36 +116,6 @@ window.SITE = {
         jersey: "gobik2027",
         stripe: ""
       },
-      {
-        id: "maillot-mussara-2026",
-        kind: "stock",
-        name: "Maillot 24H Mussara 2026",
-        tagline: "El maillot del equipo en el 24h del Circuit",
-        price: 85,
-        sizes: ["XS", "S", "M", "L", "XL"],
-        jersey: "tactic_limpio",
-        stripe: ""
-      },
-      {
-        id: "maillot-1",
-        kind: "stock",
-        name: "Maillot #1",
-        tagline: "El primero. Cuadrantes salmon y light blue",
-        price: 85,
-        sizes: ["XS", "S", "M", "L", "XL"],
-        jersey: "original",
-        stripe: ""
-      },
-      {
-        id: "maillot-v3",
-        kind: "stock",
-        name: "Maillot v3 · Muestrario",
-        tagline: "Edición limitada con los patrones de la temporada",
-        price: 85,
-        sizes: ["S", "M", "L"],
-        jersey: "v3",
-        stripe: ""
-      },
       /*
        * Print on Demand über Printful, Shop „Tienda de thecyclingmdnss“ (ID 19150492).
        * printful.sync: Produkt in diesem Shop · variants: Katalog-Varianten-ID je
@@ -129,22 +125,34 @@ window.SITE = {
         id: "tee-heavyweight",
         kind: "pod",
         name: "Camiseta heavyweight MDNSS",
-        tagline: "Comfort Colors 1717, algodón grueso teñido en prenda · True Navy",
+        tagline: "Comfort Colors 1717, algodón grueso teñido en prenda",
         price: 25.9,
         sizes: ["S", "M", "L", "XL"],
-        image: "assets/merch/tee.webp",
-        printful: { sync: 500556282, product: 586, variants: { S: 15181, M: 15182, L: 15183, XL: 15184 } },
+        colors: [["True Navy", "#1e2c4a", "assets/merch/tee.webp"], ["Pepper · gris oscuro", "#514f4c", "assets/merch/tee-pepper.webp"]],
+        printful: {
+          sync: 500556282, product: 586,
+          variants: {
+            "True Navy": { S: 15181, M: 15182, L: 15183, XL: 15184 },
+            "Pepper · gris oscuro": { S: 17693, M: 17694, L: 17695, XL: 17696 }
+          }
+        },
         stripe: ""
       },
       {
         id: "sweatshirt",
         kind: "pod",
         name: "Sudadera MDNSS",
-        tagline: "Comfort Colors 1566, teñida en prenda · True Navy",
+        tagline: "Comfort Colors 1566, teñida en prenda",
         price: 44.9,
         sizes: ["S", "M", "L", "XL", "XXL"],
-        image: "assets/merch/sweatshirt.webp",
-        printful: { sync: 500556291, product: 839, variants: { S: 21992, M: 21993, L: 21994, XL: 21995, XXL: 21996 } },
+        colors: [["True Navy", "#202845", "assets/merch/sweatshirt.webp"], ["Pepper · gris oscuro", "#514f4c", "assets/merch/sweatshirt-pepper.webp"]],
+        printful: {
+          sync: 500556291, product: 839,
+          variants: {
+            "True Navy": { S: 21992, M: 21993, L: 21994, XL: 21995, XXL: 21996 },
+            "Pepper · gris oscuro": { S: 21980, M: 21981, L: 21982, XL: 21983, XXL: 21984 }
+          }
+        },
         stripe: ""
       },
       {

@@ -26,6 +26,7 @@
       <a href="#rides">Rides</a>
       <a href="#carreras">Carreras</a>
       <a href="#calendario">Calendario</a>
+      <a href="#comunidad">Comunidad</a>
       <a href="#tienda">Tienda</a>
     </nav>
     <button class="cart-btn" id="cart-open" type="button" aria-label="Abrir carrito">
@@ -95,23 +96,39 @@
       <div class="cal-legend" id="cal-legend"></div>
     </section>
 
+    <!-- ---------- Comunidad: Strava, vídeo, fotos, Instagram ---------- -->
+    <section class="section" id="comunidad" aria-labelledby="com-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Comunidad</p>
+        <h2 id="com-title">Rueda con nosotros</h2>
+      </div>
+
+      <div class="club reveal" id="club"></div>
+
+      <div class="video-block reveal" id="video" hidden></div>
+
+      <div class="gallery" id="gallery"></div>
+
+      <div class="insta reveal" id="insta"></div>
+    </section>
+
     <!-- ---------- Tienda ---------- -->
     <section class="section section-alt" id="tienda" aria-labelledby="shop-title">
       <div class="section-head reveal">
         <p class="eyebrow">Tienda</p>
         <h2 id="shop-title">Rueda con el maillot</h2>
-        <p class="lead">Maillots del equipo en stock y merch impreso bajo demanda.</p>
+        <p class="lead">El maillot 2027 con Gobik y merch impreso bajo demanda.</p>
       </div>
       <div class="shop-bar">
         <div class="seg shop-tabs" role="group" aria-label="Filtrar productos">
           <button type="button" data-filter="all" aria-pressed="true">Todo</button>
-          <button type="button" data-filter="stock" aria-pressed="false">Maillots en stock</button>
-          <button type="button" data-filter="pod" aria-pressed="false">Merch bajo demanda</button>
+          <button type="button" data-filter="stock" aria-pressed="false">Maillot</button>
+          <button type="button" data-filter="pod" aria-pressed="false">Merch</button>
         </div>
       </div>
       <div class="product-grid" id="product-grid"></div>
       <div class="shop-info reveal">
-        <div><strong>Maillots en stock</strong><span>Los enviamos nosotros en 2–4 días laborables.</span></div>
+        <div><strong>Maillot 2027</strong><span>Maillot CX SCA de Gobik. Te confirmamos tallas y fecha de entrega con el pedido.</span></div>
         <div><strong>Merch bajo demanda</strong><span>Se imprime al pedirlo y se envía en 5–8 días. Sin stock, sin desperdicio.</span></div>
         <div><strong>Envío</strong><span id="ship-info"></span></div>
       </div>

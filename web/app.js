@@ -117,10 +117,18 @@
   }
 
   // Echtes Produktbild (z. B. Printful-Mockup) oder gezeichnetes Mockup
+  // colors: [Name, Hex, Bild?] – mit Bild je Farbe (Printful-Mockups)
   function merchView(p, color) {
-    if (p.image) return `<img class="merch-img" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`;
+    const entry = p.colors ? (p.colors.find((c) => c[1] === color) || p.colors[0]) : null;
+    const img = (entry && entry[2]) || p.image;
+    if (img) return `<img class="merch-img" src="${esc(img)}" alt="${esc(p.name)}${entry ? ` · ${esc(entry[0])}` : ""}" loading="lazy">`;
     return merchSVG(p.mock, color || p.colors[0][1]);
   }
+  const printfulVariant = (p, l) => {
+    const v = p.printful && p.printful.variants;
+    if (!v) return "";
+    return (v[l.color] && v[l.color][l.size]) || v[l.size] || "";
+  };
 
   /* =========================================================
    *  Netlify Forms
@@ -182,6 +190,68 @@
     const t0 = performance.now(), dur = 1200;
     const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = num(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
+  }
+
+  /* =========================================================
+   *  Comunidad: Strava Club, Video, Fotos, Instagram
+   * ========================================================= */
+  const STRAVA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>';
+  const IG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+  function renderClub() {
+    const c = S.club;
+    const el = $("#club");
+    if (!c) { el.remove(); return; }
+    el.innerHTML = `
+      <div class="club-card">
+        <div class="club-head"><span class="club-icon">${STRAVA_ICON}</span><div><p class="eyebrow">Club de Strava</p><h3>${esc(c.name)}</h3></div></div>
+        <div class="club-num"><span data-count="${c.members}">${num(c.members)}</span><small>ciclistas en el club</small></div>
+        <p class="club-text">Salidas sociales cada semana, rutas de la grupeta y todos los planes. Únete, sube tus salidas y aparece en el ranking del club.</p>
+        <div class="club-actions">
+          <a class="btn btn-dark" href="${esc(S.strava)}" target="_blank" rel="noopener">Únete al club</a>
+          <a class="btn btn-line" href="${esc(c.events)}" target="_blank" rel="noopener">Salidas del club</a>
+        </div>
+      </div>
+      ${c.stravaWidget ? `<iframe class="club-widget" src="${esc(c.stravaWidget)}" title="Últimas salidas del club en Strava" loading="lazy" frameborder="0" scrolling="no"></iframe>` : ""}`;
+  }
+  function renderVideo() {
+    const v = S.video;
+    const el = $("#video");
+    if (!v || !v.id) return;
+    el.hidden = false;
+    el.innerHTML = `
+      <p class="eyebrow">Vídeo</p>
+      <h3>${esc(v.title)}</h3>
+      <button class="video-frame" type="button" aria-label="Reproducir: ${esc(v.title)}">
+        <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>`;
+    // Erst beim Klick das YouTube-Video laden (schneller, ohne Cookies vorab)
+    $(".video-frame", el).addEventListener("click", (e) => {
+      e.currentTarget.outerHTML = `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+    });
+  }
+  function renderGallery() {
+    const el = $("#gallery");
+    const list = S.photos || [];
+    if (!list.length) { el.remove(); return; }
+    el.innerHTML = list.map((p, i) => `<figure class="photo tilt reveal" style="--i:${i}"><img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy"></figure>`).join("");
+  }
+  function renderInsta() {
+    const el = $("#insta");
+    const handle = S.instagramHandle;
+    const posts = S.instagramPosts || [];
+    el.innerHTML = `
+      <div class="insta-head">
+        <span class="club-icon">${IG_ICON}</span>
+        <div><p class="eyebrow">Instagram</p><h3>@${esc(handle)}</h3></div>
+        <a class="btn btn-line btn-small" href="${esc(S.instagram)}" target="_blank" rel="noopener">Seguir</a>
+      </div>
+      ${posts.length ? `<div class="insta-grid">${posts.map((u) => `<blockquote class="instagram-media" data-instgrm-permalink="${esc(u)}" data-instgrm-version="14"><a href="${esc(u)}" target="_blank" rel="noopener">Ver en Instagram</a></blockquote>`).join("")}</div>` : ""}`;
+    if (posts.length) {
+      const s = document.createElement("script");
+      s.async = true; s.src = "https://www.instagram.com/embed.js";
+      document.body.appendChild(s);
+    }
   }
 
   function renderPartners() {
@@ -463,7 +533,7 @@
     current.color = current.p.colors[Number(b.dataset.color)];
     $$("[data-color]").forEach((x) => x.setAttribute("aria-pressed", x === b));
     $("#color-name").textContent = current.color[0];
-    $("#product-view").innerHTML = merchSVG(current.p.mock, current.color[1]);
+    $("#product-view").innerHTML = merchView(current.p, current.color[1]);
   });
   $("#product-grid").addEventListener("click", (e) => { const b = e.target.closest("[data-product]"); if (b) openProduct(b.dataset.product); });
   $("#product-add").addEventListener("click", (e) => {
@@ -517,7 +587,7 @@
     }).join("");
     const t = totals();
     $("#cart-sum").innerHTML = `<span>Subtotal</span><span>${money(t.sub)}</span><span>Envío</span><span>${t.ship ? money(t.ship) : "Gratis"}</span><span class="total">Total</span><span class="total">${money(t.total)}</span>`;
-    $("#order-items").value = cart.map((l) => { const p = byId(l.id); return `${l.qty}× ${p.name}${l.size !== "Única" ? ` (${l.size})` : ""}${l.color ? ` ${l.color}` : ""} [${p.kind === "pod" ? `bajo demanda${p.printful ? ` · Printful ${p.printful.variants[l.size] || ""}` : ""}` : "stock"}] ${money(p.price * l.qty)}`; }).join("\n");
+    $("#order-items").value = cart.map((l) => { const p = byId(l.id); return `${l.qty}× ${p.name}${l.size !== "Única" ? ` (${l.size})` : ""}${l.color ? ` ${l.color}` : ""} [${p.kind === "pod" ? `bajo demanda${p.printful ? ` · Printful ${printfulVariant(p, l)}` : ""}` : "stock"}] ${money(p.price * l.qty)}`; }).join("\n");
     $("#order-total").value = `${money(t.total)} (envío ${t.ship ? money(t.ship) : "gratis"})`;
   }
   $("#cart-items").addEventListener("click", (e) => {
@@ -613,6 +683,10 @@
   renderRides();
   renderRaces();
   renderCal();
+  renderClub();
+  renderVideo();
+  renderGallery();
+  renderInsta();
   renderShop();
   renderCart();
   renderPartners();
