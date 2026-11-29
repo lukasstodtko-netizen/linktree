@@ -179,7 +179,144 @@
   /* =========================================================
    *  Hero, Zahlen, Partner, Footer
    * ========================================================= */
-  jersey3d($("#hero-jersey"), S.heroKit || "gobik2027");
+  /* =========================================================
+   *  Tu dorsal mdnss: Startnummer mit Namen, als Story teilbar
+   * ========================================================= */
+  function renderBib() {
+    const r = upcomingRides[0];
+    const bib = $("#bib");
+    if (!bib) return;
+    const input = $("#bib-input");
+    const d = r ? parseDate(r.date) : null;
+    let n;
+    try { n = Number(localStorage.getItem("mdnss-bib")) || 0; } catch (e) { n = 0; }
+    if (!n) n = 1 + Math.floor(Math.random() * 999);
+    let name = "";
+    try { name = localStorage.getItem("mdnss-bib-name") || ""; } catch (e) {}
+    const save = () => { try { localStorage.setItem("mdnss-bib", n); localStorage.setItem("mdnss-bib-name", name); } catch (e) {} };
+    const pad3 = (x) => String(x).padStart(3, "0");
+    $("#bib-event").textContent = r ? r.title.replace(/⁠/g, "").toUpperCase() : "THE CYCLING MADNESS";
+    $("#bib-date").textContent = r ? `${DAYS[d.getDay()].toUpperCase()} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}` : "";
+    const paint = () => {
+      $("#bib-num").textContent = pad3(n);
+      $("#bib-name").textContent = name ? name.toUpperCase() : "TU NOMBRE";
+      bib.classList.toggle("named", !!name);
+    };
+    input.value = name;
+    paint();
+    input.addEventListener("input", () => { name = input.value.trim().slice(0, 16); save(); paint(); });
+    $("#bib-dice").addEventListener("click", () => {
+      // kurz durchrollen wie ein Zählwerk
+      let k = 0;
+      const roll = setInterval(() => {
+        n = 1 + Math.floor(Math.random() * 999); paint();
+        if (++k > (reduced ? 0 : 9)) { clearInterval(roll); save(); bib.classList.remove("pop"); void bib.offsetWidth; bib.classList.add("pop"); }
+      }, 45);
+    });
+    // Mit dem Dorsal anmelden: Name und Nummer ins Formular übernehmen
+    const signupBtn = $("#bib-signup");
+    if (r) signupBtn.dataset.signup = r.id; else signupBtn.hidden = true;
+    signupBtn.addEventListener("click", () => {
+      $("#signup-form [name=nombre]").value = name;
+      $("#signup-dorsal").value = pad3(n);
+    });
+    $("#bib-share").addEventListener("click", async () => {
+      const blob = await storyImage(pad3(n), name || "", r, d);
+      const file = new File([blob], `dorsal-mdnss-${pad3(n)}.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: "Mi dorsal mdnss" }); return; } catch (e) { if (e.name === "AbortError") return; }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement("a"), { href: url, download: file.name });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast("Dorsal descargado · súbelo a tus stories y etiqueta @thecyclingmadness");
+    });
+
+    // 3D: leichtes Pendeln, folgt dem Zeiger
+    const stage = $("#bib-stage");
+    if (!reduced) {
+      stage.addEventListener("pointermove", (e) => {
+        const b = stage.getBoundingClientRect();
+        const x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
+        bib.style.setProperty("--ry", `${x * 26}deg`); bib.style.setProperty("--rx", `${-y * 18}deg`);
+      });
+      stage.addEventListener("pointerleave", () => { bib.style.removeProperty("--ry"); bib.style.removeProperty("--rx"); });
+    }
+
+    // Nächster Ride unter dem Titel
+    if (r) {
+      $("#hero-next").innerHTML = `<a class="next-pill" href="#rides"><span>Lo siguiente</span><strong>${esc(r.title)}</strong><em>${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}</em></a>`;
+    }
+  }
+
+  // Story 1080×1920: Startnummer auf Weiß, M-Muster, nächstes Event
+  function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+  function drawM(ctx, x0, y0, width, scale) {
+    const h = 60 * scale, w = 30 * scale, t = 30 * scale, p = 80 * scale, a = 40 * scale;
+    [["#96d2d9", 0], ["#ff9e7a", 1]].forEach(([c, k]) => {
+      const y = y0 + k * h;
+      ctx.fillStyle = c; ctx.fillRect(x0, y, width, h);
+      ctx.fillStyle = "#ffffff";
+      for (let x = x0 - p + k * a; x < x0 + width + p; x += p) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x, y + t); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + a, y + h - t); ctx.lineTo(x + a, y + h); ctx.lineTo(x + a - w, y + h); ctx.fill();
+      }
+    });
+  }
+  async function storyImage(num, name, r, d) {
+    await document.fonts.load('700 100px "Glacial Indifference"');
+    await document.fonts.load('400 40px "Glacial Indifference"');
+    const W = 1080, H = 1920;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    const F = (s, wgt = 700) => `${wgt} ${s}px "Glacial Indifference", Arial, sans-serif`;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    drawM(ctx, 0, 0, W, 1.6);
+    const [logo, lonja] = await Promise.all([loadImg("assets/logo-navy.png"), loadImg("assets/sponsors/lalonja.svg").catch(() => null)]);
+    ctx.fillStyle = "#162840"; ctx.textAlign = "center";
+    ctx.font = F(44); ctx.fillText("ME APUNTO", W / 2, 330);
+    // Startnummer, leicht gedreht, mit Nadeln
+    ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(-0.035);
+    const bw = 860, bh = 700;
+    ctx.shadowColor = "rgba(22,40,64,.18)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "rgba(22,40,64,.18)"; ctx.lineWidth = 2; ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+    ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw, 90); ctx.clip(); drawM(ctx, -bw / 2, -bh / 2, bw, 0.75); ctx.restore();
+    const lw = 220, lh = lw * logo.height / logo.width;
+    ctx.drawImage(logo, -bw / 2 + 50, -bh / 2 + 120, lw, lh);
+    ctx.fillStyle = "#162840";
+    ctx.textAlign = "right"; ctx.font = F(30); ctx.fillText(r ? r.title.replace(/⁠/g, "").toUpperCase() : "", bw / 2 - 50, -bh / 2 + 165);
+    ctx.textAlign = "center"; ctx.font = F(300); ctx.fillText(num, 0, 140);
+    ctx.font = F(64); ctx.fillText((name || "").toUpperCase(), 0, 245);
+    ctx.textAlign = "left"; ctx.font = F(28, 400); ctx.fillStyle = "rgba(22,40,64,.7)";
+    if (d) ctx.fillText(`${DAYS[d.getDay()].toUpperCase()} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`, -bw / 2 + 50, bh / 2 - 45);
+    if (lonja) { const sw = 130, sh = sw * (lonja.height || 1) / (lonja.width || 1); ctx.drawImage(lonja, bw / 2 - 50 - sw, bh / 2 - 30 - sh, sw, sh); }
+    ctx.fillStyle = "#c9ced6";
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.arc(sx * (bw / 2 - 26), sy * (bh / 2 - 26), 11, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+    // Event und Countdown
+    ctx.fillStyle = "#162840"; ctx.textAlign = "center";
+    if (r && d) {
+      const days = Math.max(0, Math.round((d - today) / 86400000));
+      ctx.font = F(150); ctx.fillText(`${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`, W / 2, 1460);
+      ctx.font = F(40); ctx.fillText(r.title.replace(/⁠/g, "").toUpperCase(), W / 2, 1530);
+      ctx.font = F(34, 400); ctx.fillText(days ? `Faltan ${days} días` : "¡Es hoy!", W / 2, 1590);
+    }
+    drawM(ctx, 0, H - 192, W, 1.6);
+    ctx.fillStyle = "#162840"; ctx.font = F(36); ctx.fillText("@thecyclingmadness", W / 2, H - 230);
+    return new Promise((res) => c.toBlob(res, "image/png"));
+  }
+
+  // Fotoband: Fotos laufen langsam durch, endlos
+  function renderMarquee() {
+    const el = $("#marquee");
+    const list = S.photos || [];
+    if (!el || !list.length) { if (el) el.parentElement.remove(); return; }
+    const tiles = list.map((p) => `<img src="${esc(p.src)}" alt="" loading="lazy">`).join("");
+    el.innerHTML = tiles + tiles + tiles + tiles;
+  }
 
   function renderStats() {
     $("#stats").innerHTML = S.stats.map((s) => `<div class="stat"><span class="value" data-count="${esc(s.value)}">${esc(s.value)}</span><span class="label">${esc(s.label)}</span></div>`).join("");
@@ -678,6 +815,8 @@
     }, { passive: true });
   }
 
+  renderBib();
+  renderMarquee();
   renderStats();
   renderNext();
   renderRides();

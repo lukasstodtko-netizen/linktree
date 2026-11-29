@@ -71,6 +71,67 @@ h1, h2, h3 { margin: 0; line-height: 1; text-transform: uppercase; letter-spacin
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 32px; min-height: 0; } }
 
+.next-pill { display: inline-flex; align-items: stretch; margin-top: 28px; border: 2px solid var(--navy); text-decoration: none; font-size: 14px; transition: background .2s; }
+.next-pill > * { padding: 10px 14px; display: flex; align-items: center; }
+.next-pill span { background: var(--navy); color: var(--white); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.next-pill strong { text-transform: uppercase; letter-spacing: .04em; }
+.next-pill em { font-style: normal; font-weight: 700; background: var(--blue); }
+.next-pill:hover { background: var(--tint); }
+@media (max-width: 480px) { .next-pill span { display: none; } .next-pill { font-size: 13px; } }
+
+/* ---------- Tu dorsal (Startnummer in 3D) ---------- */
+.bib-zone { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.bib-stage { width: 100%; max-width: 460px; perspective: 1100px; padding: 18px 10px 26px; }
+.bib {
+  --rx: 0deg; --ry: 0deg;
+  position: relative; aspect-ratio: 5 / 4; background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 50px -30px rgba(22,40,64,.45), 0 2px 0 rgba(22,40,64,.05);
+  transform-style: preserve-3d; transform-origin: 50% 0;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(-2deg);
+  transition: transform .5s var(--ease);
+  animation: sway 6s ease-in-out infinite;
+  display: grid; grid-template-rows: auto auto 1fr auto auto; overflow: hidden;
+  font-weight: 700; user-select: none;
+}
+@keyframes sway { 0%, 100% { rotate: 0deg; } 50% { rotate: 1.6deg; } }
+.bib.pop { animation: sway 6s ease-in-out infinite, pop .45s var(--ease); }
+@keyframes pop { 40% { scale: 1.04; } }
+.bib-band { height: 26px; background: url("assets/m-pattern.svg") left top / 18px 26px repeat-x; }
+.bib-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 0; }
+.bib-top img { height: 30px; width: auto; }
+.bib-top span { font-size: 11px; letter-spacing: .14em; text-align: right; }
+.bib-num { font-size: clamp(96px, 16vw, 150px); line-height: .9; letter-spacing: -0.04em; text-align: center; align-self: center; font-variant-numeric: tabular-nums; transform: translateZ(18px); }
+.bib-name { text-align: center; font-size: clamp(18px, 3vw, 26px); letter-spacing: .1em; min-height: 1.2em; color: var(--faint); transform: translateZ(12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 18px; }
+.bib.named .bib-name { color: var(--navy); }
+.bib-foot { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 14px; font-size: 11px; letter-spacing: .12em; color: var(--soft); }
+.bib-foot img { height: 30px; width: auto; }
+.pin { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #c9ced6; box-shadow: inset -1px -1px 0 rgba(0,0,0,.18); z-index: 2; transform: translateZ(4px); }
+.pin::after { content: ""; position: absolute; left: 4px; top: 4px; width: 22px; height: 2px; background: #c9ced6; transform: rotate(18deg); transform-origin: 0 50%; }
+.p1 { left: 12px; top: 34px; } .p2 { right: 34px; top: 34px; } .p3 { left: 12px; bottom: 12px; } .p4 { right: 34px; bottom: 12px; }
+
+.bib-form { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 10px; }
+.bib-form label { font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.bib-row { display: flex; gap: 8px; }
+.bib-row input { flex: 1; min-width: 0; padding: 14px; border: 2px solid var(--navy); font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.bib-row input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--faint); }
+.bib-row input:focus { outline: none; border-color: var(--salmon); }
+.dice { width: 54px; flex-shrink: 0; border: 2px solid var(--navy); background: var(--blue); cursor: pointer; display: grid; place-items: center; transition: transform .3s var(--ease); }
+.dice:hover { transform: rotate(-12deg); }
+.dice svg { width: 26px; height: 26px; fill: none; stroke: var(--navy); stroke-width: 2; }
+.dice svg circle { fill: var(--navy); stroke: none; }
+.bib-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bib-actions .btn { padding: 14px 10px; font-size: 13px; }
+@media (max-width: 420px) { .bib-actions { grid-template-columns: 1fr; } }
+
+/* ---------- Fotoband ---------- */
+.marquee { overflow: hidden; height: clamp(160px, 24vw, 260px); }
+.marquee-track { display: flex; gap: 8px; height: 100%; width: max-content; animation: marquee 60s linear infinite; }
+.marquee-track img { height: 100%; width: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track, .bib { animation: none; } }
+
 /* Maillot en 3D (CSS 3D: delante, detrás y canto con grosor) */
 .jersey3d { position: relative; width: 100%; aspect-ratio: 1; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; }
 .jersey3d:active { cursor: grabbing; }
