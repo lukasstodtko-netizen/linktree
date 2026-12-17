@@ -470,3 +470,4 @@ footer a { color: var(--text-soft); }
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
 }
+footer .legal { font-size: 12px; opacity: .8; }

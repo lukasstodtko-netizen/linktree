@@ -17,6 +17,7 @@ window.SITE = {
 
   // E-Mail-Adresse für Collab-Anfragen
   email: "thecyclingmdnss@gmail.com",
+  legal: { name: "The Cycling Madness", address: "C/ Provença, 157 · 08036 Barcelona", nif: "G32597312" },
 
   // Social / Club Links
   instagram: "https://www.instagram.com/thecyclingmadness/",

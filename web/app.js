@@ -585,7 +585,8 @@
    * ========================================================= */
   // Anmeldung: externer Link (GroupRides, App) oder Formular auf der Seite
   function signupBtn(r, cls = "btn btn-dark") {
-    if (r.signup) return `<a class="${cls}" href="${esc(r.signup)}" target="_blank" rel="noopener">${esc(r.signupLabel || "Apúntate")}</a>`;
+    const sold = r.soldOut ? `<span class="sold">Agotado</span>` : "";
+    if (r.signup) return sold + `<a class="${cls}" href="${esc(r.signup)}" target="_blank" rel="noopener">${esc(r.signupLabel || "Apúntate")}</a>`;
     return `<button class="${cls}" type="button" data-signup="${esc(r.id)}">Apúntate</button>`;
   }
 
@@ -596,6 +597,20 @@
       r.km ? `${num(r.km)} km${r.elevation ? ` · ${num(r.elevation)} m+` : ""}` : "",
       r.price || ""
     ].filter(Boolean);
+  }
+  // Programm, Stopps und Route aus der Event-App
+  function rideDetail(r) {
+    if (!r.program && !r.stops) return "";
+    const links = [
+      r.placeUrl && `<a class="btn btn-line btn-small" href="${esc(r.placeUrl)}" target="_blank" rel="noopener">Cómo llegar</a>`,
+      r.gpx && `<a class="btn btn-line btn-small" href="${esc(r.gpx)}" target="_blank" rel="noopener">GPX</a>`,
+      r.strava && `<a class="btn btn-line btn-small" href="${esc(r.strava)}" target="_blank" rel="noopener">Ruta en Strava</a>`
+    ].filter(Boolean).join("");
+    return `<div class="ride-detail reveal">
+      ${r.program ? `<div><p class="eyebrow">El sábado</p><ol class="timeline">${r.program.map(([t, h, x]) => `<li><b>${esc(t)}</b><div><strong>${esc(h)}</strong><p>${esc(x)}</p></div></li>`).join("")}</ol></div>` : ""}
+      ${r.stops ? `<div><p class="eyebrow">Paradas en ruta</p><ol class="stops">${r.stops.map(([km, n, x]) => `<li><b>km ${esc(km)}</b><div><strong>${esc(n)}</strong><p>${esc(x)}</p></div></li>`).join("")}</ol>
+        ${links ? `<div class="detail-links">${links}</div>` : ""}</div>` : ""}
+    </div>`;
   }
   function renderNext() {
     const r = upcomingRides[0];
@@ -614,7 +629,8 @@
           ${signupBtn(r)}
           <div class="countdown" id="countdown" aria-label="Cuenta atrás"></div>
         </div>
-      </div>`;
+      </div>
+      ${rideDetail(r)}`;
     const target = new Date(`${r.date}T${r.time || "08:00"}:00`);
     const cd = $("#countdown");
     const tick = () => {
@@ -997,6 +1013,7 @@
     }, { passive: true });
   }
 
+  if (S.legal && $("#legal")) $("#legal").textContent = `${S.legal.name} · ${S.legal.address} · NIF ${S.legal.nif}`;
   renderHeroArt();
   renderLocuras();
   renderBib();

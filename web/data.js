@@ -8,6 +8,8 @@
 window.SITE = {
   name: "The Cycling Madness",
   email: "thecyclingmdnss@gmail.com",
+  // Datos legales del club (aparecen en el pie de página)
+  legal: { name: "The Cycling Madness", address: "C/ Provença, 157 · 08036 Barcelona", nif: "G32597312" },
   instagram: "https://www.instagram.com/thecyclingmadness/",
   strava: "https://www.strava.com/clubs/mdnss",
   links: "../index.html",
@@ -81,14 +83,29 @@ window.SITE = {
       title: "Capsule Ride BCN–GIR–BCN",
       date: "2026-12-19",
       time: "07:30",
-      place: "Salida desde MØDE Coffee",
-      km: 185,
+      place: "MØDE Coffee · Badalona",
+      placeUrl: "https://www.google.com/maps/search/?api=1&query=41.43125%2C2.23801",
+      km: 189,
       elevation: 1300,
       price: "10 € + un alimento",
-      spots: null,
-      description: "Barcelona – Girona – Barcelona en grupeta. 10 € y un alimento no perecedero para el Banc dels Aliments. Coffee + cookie antes de salir y avituallamientos en ruta.",
-      signup: "https://www.grouprides.cc/rides/capsule-ride-barcelona-girona-barcelona-2026-12-19",
-      signupLabel: "Apúntate en GroupRides",
+      spots: "Plazas agotadas",
+      soldOut: true,
+      description: "189 km, cuatro grupos y un maillot nuevo. Despedimos el año rodando hasta Girona y de vuelta, con café, cookies y toda la gente que hace grande esta locura.",
+      // Info aus der Event-App (mdnss-bcn-gir-bcn.netlify.app)
+      signup: "https://mdnss-bcn-gir-bcn.netlify.app",
+      signupLabel: "Abrir la app del ride",
+      gpx: "https://mdnss-bcn-gir-bcn.netlify.app/bcn-gir-bcn.gpx",
+      strava: "https://www.strava.com/routes/3435111221663647530",
+      program: [
+        ["7:30", "Llegada a MØDE Coffee", "Registro, café + cookie, welcome bag de Gobik y test ride de Julbo con 40 gafas para probar en ruta. Trae tu alimento para el Banc dels Aliments."],
+        ["8:00", "Presentación maillot 2027", "Presentamos el nuevo maillot mdnss × Gobik y a los partners que nos acompañan."],
+        ["8:30", "Salida por grupos", "Grupo 1 a las 8:30, Grupo 2 a las 8:40, Grupo 3 a las 8:50 y Grupo 4 (rápido) a las 9:00."]
+      ],
+      stops: [
+        ["58,8", "Lloret de Mar", "Agua y chuches / geles"],
+        ["103,6", "Lunch · Girona", "Bocadillo y supermercado"],
+        ["159,7", "Llinars del Vallès", "Agua, chuches / geles y baños públicos"]
+      ],
       external: "",
       route: ""
     },

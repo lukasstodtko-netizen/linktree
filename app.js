@@ -95,7 +95,8 @@
       <a href="${esc(S.instagram)}" target="_blank" rel="noopener">Instagram</a> ·
       <a href="${esc(S.strava)}" target="_blank" rel="noopener">Strava</a> ·
       <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>
-      <br>© ${new Date().getFullYear()} ${esc(S.name)}`;
+      <br>© ${new Date().getFullYear()} ${esc(S.name)}
+      ${S.legal ? `<br><span class="legal">${esc(S.legal.address)} · NIF ${esc(S.legal.nif)}</span>` : ""}`;
   }
 
   // ---------- Startseite ----------
