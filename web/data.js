@@ -59,21 +59,46 @@ window.SITE = {
    * Nuestras locuras: Signature-Erlebnisse (aus dem Brand Book).
    * tag: salida | evento | reto | carrera · photo: optional ein Bild aus assets/photos
    */
+  /*
+   * Diseños de los eventos: Maillot 360° (Bilder aus der Event-App) und Carteles aus Canva.
+   * kind: "story" (9:16) | "post" (4:5)
+   */
+  designs: {
+    jersey: {
+      title: "Maillot Mallorca Survival",
+      note: "Diseño provisional de Gobik. El definitivo puede cambiar.",
+      frames: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/events/ms-jersey-${n}.webp`)
+    },
+    posters: [
+      { src: "assets/events/gal-valencia-12h.webp", kind: "post", label: "València −12 h" },
+      { src: "assets/events/chasing-toblerone-cartel.webp", kind: "post", label: "Chasing Toblerone · IV edición" },
+      { src: "assets/events/gal-mussara-24h.webp", kind: "story", label: "Mussara 24 h" },
+      { src: "assets/events/gal-valencia-sub12.webp", kind: "post", label: "Valencia sub 12 h" },
+      { src: "assets/events/bgb-lalonja.webp", kind: "story", label: "BCN–GIR–BCN · La Lonja" },
+      { src: "assets/events/gal-mussara-salou.webp", kind: "post", label: "Mussara Salou" },
+      { src: "assets/events/gal-maillot.webp", kind: "story", label: "Maillot mdnss en el Circuit" },
+      { src: "assets/events/gal-mussara-ruta.webp", kind: "post", label: "Mussara Salou · ruta" },
+      { src: "assets/events/bgb-julbo-test.webp", kind: "story", label: "BCN–GIR–BCN · Julbo" },
+      { src: "assets/events/bgb-mode.webp", kind: "story", label: "BCN–GIR–BCN · MØDE" }
+    ]
+  },
+
   locuras: [
-    { name: "Chasing Toblerone", tag: "reto",
+    { name: "Chasing Toblerone", tag: "reto", photo: "assets/events/chasing-toblerone.webp",
       sub: "Barcelona → Andorra → Barcelona. 217 km de ida, fin de semana en La Massana y 208 km de vuelta por otro camino. Con Chasing Project, ya van 4 ediciones." },
-    { name: "BCN–VLC en menos de 12 h", tag: "reto", photo: "assets/photos/circuit-grupo.webp",
+    { name: "BCN–VLC en menos de 12 h", tag: "reto", photo: "assets/events/loc-vlc.webp",
       sub: "373 km y 1.826 m+ en un día. Salida a las 4:30 desde Barcelona y meta en la Ciutat de les Arts i les Ciències." },
-    { name: "Volta a Mallorca", tag: "reto",
+    { name: "Volta a Mallorca", tag: "reto", photo: "assets/events/ms-jersey-1.webp",
       sub: "Mallorca Survival: 301,6 km y 3.830 m+ alrededor de la isla, con el Puig Major como techo. Ferry nocturno y a rodar a las 6:30." },
-    { name: "Mussara 24 h", tag: "reto",
+    { name: "Mussara 24 h", tag: "reto", photo: "assets/events/loc-mussara.webp",
       sub: "24 horas de relevos en el Circuit de Barcelona-Catalunya, con box propio, café de MØDE y cena de equipo." },
-    { name: "Etapa de la Volta a Catalunya", tag: "evento" },
+    { name: "Etapa de la Volta a Catalunya", tag: "evento", photo: "assets/events/loc-volta.webp",
+      sub: "Una etapa de la Volta, rodada en grupeta y celebrada como si fuera la nuestra." },
     { name: "Capsule Rides", tag: "salida", photo: "assets/photos/sonrisas.webp",
       sub: "Salidas especiales con historia. La última: BCN–GIR–BCN, 189 km en cuatro grupos para presentar el maillot 2027." },
     { name: "Social Rides", tag: "salida", photo: "assets/photos/torre.webp",
       sub: "Salidas sociales con café al final, junto a Jordan Workshop." },
-    { name: "Racing", tag: "carrera",
+    { name: "Racing", tag: "carrera", photo: "assets/events/loc-racing.webp",
       sub: "Copa Catalana y Gran Fondos. El calendario completo, más abajo." }
   ],
 
@@ -146,6 +171,7 @@ window.SITE = {
       includesNote: "No incluye ferry de vuelta, hotel ni cenas.",
       signup: "",
       external: "",
+      more: { href: "#disenos", label: "Ver el maillot" },
       route: "assets/mallorca-survival.svg"
     }
   ],

@@ -341,7 +341,7 @@
     const el = $("#locuras-list");
     const list = S.locuras || [];
     if (!el || !list.length) { if (el) el.closest("section").remove(); return; }
-    el.innerHTML = list.map((l, i) => `<li class="locura" data-tag="${esc(l.tag)}" style="--i:${i}">
+    el.innerHTML = list.map((l, i) => `<li class="locura${l.photo ? " has-photo" : ""}" data-tag="${esc(l.tag)}" style="--i:${i}">
       <span class="loc-n">${pad2(i + 1)}</span>
       <span class="loc-main"><span class="loc-name">${esc(l.name)}</span>${l.sub ? `<span class="loc-sub">${esc(l.sub)}</span>` : ""}</span>
       <span class="loc-tag">${esc(TYPE_LABEL[l.tag] || "")}</span>
@@ -352,6 +352,63 @@
       const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("lit", e.isIntersecting)), { rootMargin: "-45% 0px -45% 0px" });
       $$(".locura", el).forEach((li) => io.observe(li));
     }
+  }
+
+  // ---------- Diseños: Maillot 360° + Carteles ----------
+  function renderDesigns() {
+    const D = S.designs;
+    const sec = $("#disenos");
+    if (!sec) return;
+    if (!D) { sec.remove(); return; }
+    const j = D.jersey;
+    const spin = $("#spin360");
+    if (j && j.frames && j.frames.length && spin) {
+      $("#spin-title").textContent = j.title;
+      $("#spin-note").textContent = j.note || "";
+      spin.setAttribute("aria-label", `${j.title}: vista 360°. Usa las flechas para girarlo.`);
+      spin.insertAdjacentHTML("afterbegin", j.frames.map((f, i) =>
+        `<img src="${esc(f)}" alt="" draggable="false" ${i ? 'loading="lazy"' : ""} class="${i ? "" : "on"}">`).join(""));
+      const imgs = $$("img", spin);
+      let cur = 0, timer = null, startX = null, startFrame = 0, touched = false;
+      const show = (n) => { imgs[cur].classList.remove("on"); cur = (n % imgs.length + imgs.length) % imgs.length; imgs[cur].classList.add("on"); };
+      const stop = () => { clearInterval(timer); timer = null; };
+      const play = () => { if (!timer && !touched && !reduced) timer = setInterval(() => show(cur + 1), 260); };
+      spin.addEventListener("pointerdown", (e) => { touched = true; stop(); startX = e.clientX; startFrame = cur; spin.setPointerCapture(e.pointerId); spin.classList.add("grab"); });
+      spin.addEventListener("pointermove", (e) => { if (startX === null) return; show(startFrame + Math.round((startX - e.clientX) / 28)); });
+      const end = () => { startX = null; spin.classList.remove("grab"); };
+      spin.addEventListener("pointerup", end);
+      spin.addEventListener("pointercancel", end);
+      spin.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched = true; stop(); show(cur + (e.key === "ArrowRight" ? 1 : -1)); }
+      });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? play() : stop()))).observe(spin);
+      }
+    } else if (spin) { spin.closest(".spin-card").remove(); }
+
+    const strip = $("#poster-strip");
+    const list = D.posters || [];
+    if (!strip || !list.length) return;
+    strip.innerHTML = list.map((p, i) => `<li class="poster ${esc(p.kind || "post")}" style="--r:${i % 2 ? 1.5 : -1.5}deg">
+      <button type="button" data-poster="${i}" aria-label="Ver cartel: ${esc(p.label)}">
+        <img src="${esc(p.src)}" alt="${esc(p.label)}" loading="lazy">
+      </button>
+      <span>${esc(p.label)}</span>
+    </li>`).join("");
+    const box = $("#lightbox");
+    strip.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-poster]");
+      if (!b || !box) return;
+      const p = list[+b.dataset.poster];
+      $("img", box).src = p.src;
+      $("img", box).alt = p.label;
+      $("figcaption", box).textContent = p.label;
+      openModal(box);
+    });
+    // Mit dem Mausrad / Pfeilen horizontal scrollen
+    $$("[data-strip]", sec).forEach((b) => b.addEventListener("click", () => {
+      strip.scrollBy({ left: (+b.dataset.strip) * strip.clientWidth * 0.8, behavior: reduced ? "auto" : "smooth" });
+    }));
   }
 
   // ---------- Quiz: ¿Qué locura es la tuya? ----------
@@ -663,6 +720,7 @@
         <div class="actions">
           ${signupBtn(r, "btn btn-dark btn-small")}
           ${r.external ? `<a class="btn btn-line btn-small" href="${esc(r.external)}" target="_blank" rel="noopener">Más info</a>` : ""}
+          ${r.more ? `<a class="btn btn-line btn-small" href="${esc(r.more.href)}">${esc(r.more.label)}</a>` : ""}
         </div>
       </article>`;
     }).join("");
@@ -1024,6 +1082,7 @@
   if (S.legal && $("#legal")) $("#legal").textContent = `${S.legal.name} · ${S.legal.address} · NIF ${S.legal.nif}`;
   renderHeroArt();
   renderLocuras();
+  renderDesigns();
   renderBib();
   renderMarquee();
   renderStats();

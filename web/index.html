@@ -138,6 +138,31 @@
       <div class="quiz reveal" id="quiz-box" aria-live="polite"></div>
     </section>
 
+    <!-- ---------- Diseños de los eventos ---------- -->
+    <section class="section section-alt" id="disenos" aria-labelledby="dis-title">
+      <div class="section-head reveal">
+        <p class="eyebrow">Cada locura tiene su cartel</p>
+        <h2 id="dis-title">Diseños de nuestras locuras</h2>
+        <p class="lead">Maillots, carteles y stories de cada evento. Toca uno para verlo en grande.</p>
+      </div>
+      <div class="designs">
+        <figure class="spin-card reveal">
+          <div class="spin360" id="spin360" tabindex="0" role="img">
+            <span class="spin-badge">Diseño provisional</span>
+            <span class="spin-hint" aria-hidden="true">&larr; Arrastra para girar &rarr;</span>
+          </div>
+          <figcaption><strong id="spin-title"></strong><span id="spin-note"></span></figcaption>
+        </figure>
+        <div class="posters reveal">
+          <ul class="poster-strip" id="poster-strip"></ul>
+          <div class="strip-nav">
+            <button type="button" class="btn btn-line btn-small" data-strip="-1" aria-label="Anteriores">&larr;</button>
+            <button type="button" class="btn btn-line btn-small" data-strip="1" aria-label="Siguientes">&rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ---------- Carreras ---------- -->
     <section class="section section-alt" id="carreras" aria-labelledby="carreras-title">
       <div class="section-head reveal">
@@ -331,6 +356,14 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="modal lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Cartel">
+    <div class="modal-backdrop" data-close></div>
+    <figure class="lightbox-box">
+      <button type="button" class="modal-x" data-close aria-label="Cerrar">&times;</button>
+      <img alt="">
+      <figcaption></figcaption>
+    </figure>
+  </div>
   <script src="data.js"></script>
   <script src="races.js"></script>
   <script src="app.js"></script>
