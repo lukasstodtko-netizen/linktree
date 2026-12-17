@@ -539,3 +539,12 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
 .includes li { position: relative; padding-left: 26px; font-size: 16px; }
 .includes li::before { content: ""; position: absolute; left: 0; top: .35em; width: 12px; height: 12px; background: var(--blue); }
 @media (max-width: 640px) { .loc-sub { font-size: 15px; } }
+
+/* ---------- Rechtliches ---------- */
+.privacy-note { font-size: 12px; line-height: 1.5; color: var(--faint); margin: 4px 0 6px; }
+.privacy-note strong { color: var(--soft); }
+.check a, .privacy-note a, .embed-note a, .legal-links a { color: var(--navy); }
+.embed-note { color: var(--faint); margin-top: 8px; }
+.insta-consent { margin-top: 18px; }
+.legal-links { margin-bottom: 6px; }
+[data-todo] { background: var(--salmon); color: var(--navy); padding: 0 4px; }

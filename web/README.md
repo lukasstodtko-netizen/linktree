@@ -58,3 +58,14 @@ Für vollautomatischen Ablauf: pro Produkt einen **Stripe Payment Link**
 in `data.js` unter `stripe` eintragen. Dann führt „Comprar ahora“ direkt zur
 Zahlung. Stripe lässt sich mit Printful oder Gelato verbinden, damit bezahlte
 Bestellungen automatisch an den Druck gehen.
+
+## Rechtliches (`legal.html`)
+
+Aviso legal (LSSI-CE), Datenschutz (DSGVO/LOPDGDD), Cookies, Verkaufsbedingungen
+mit Widerrufsrecht und Musterformular sowie Teilnahmebedingungen für Rides.
+Die Formulare zeigen die Kurzinfo zum Datenschutz und verlangen die Zustimmung.
+YouTube und Instagram laden erst nach Klick.
+
+Offene Angaben sind auf der Seite lachsfarben markiert (`[DATO: …]`):
+Registernummer des Clubs, IVA ja/nein, Zahlungsmethode, Versicherung bei Events.
+Bitte ausfüllen und von einer Gestoría oder Anwältin prüfen lassen.

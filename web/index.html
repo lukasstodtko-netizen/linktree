@@ -219,6 +219,7 @@
     <div class="footer-inner">
       <img src="assets/logo-navy.png" alt="mdnss · The Cycling Madness" class="footer-logo">
       <p id="footer-links"></p>
+      <p class="small legal-links"><a href="legal.html#aviso-legal">Aviso legal</a> · <a href="legal.html#privacidad">Privacidad</a> · <a href="legal.html#cookies">Cookies</a> · <a href="legal.html#condiciones-venta">Condiciones de venta</a> · <a href="legal.html#desistimiento">Desistimiento</a></p>
       <p class="small">© <span id="year"></span> The Cycling Madness · Barcelona</p>
       <p class="small legal" id="legal"></p>
     </div>
@@ -256,7 +257,10 @@
           </label>
         </div>
         <label>Algo que debamos saber<textarea name="mensaje" rows="2"></textarea></label>
-        <label class="check"><input type="checkbox" name="acepto" value="sí" required> Acepto que mdnss guarde estos datos para organizar el ride.</label>
+        <label class="check"><input type="checkbox" name="condiciones" value="sí" required> <span>Acepto las <a href="legal.html#participacion" target="_blank">condiciones de participación</a>.</span></label>
+        <label class="check"><input type="checkbox" name="privacidad" value="sí" required> <span>He leído la <a href="legal.html#privacidad" target="_blank">política de privacidad</a> y acepto que The Cycling Madness trate mis datos para gestionar mi inscripción.</span></label>
+        <label class="check"><input type="checkbox" name="imagen" value="no"> <span>Prefiero no aparecer en fotos o vídeos publicados.</span></label>
+        <p class="privacy-note"><strong>Responsable:</strong> The Cycling Madness (NIF G32597312). <strong>Finalidad:</strong> gestionar tu inscripción y avisarte de cambios. <strong>Base:</strong> tu consentimiento. <strong>Destinatarios:</strong> nuestro proveedor de alojamiento (Netlify), no se ceden a terceros. <strong>Derechos:</strong> acceso, rectificación, supresión y otros en thecyclingmdnss@gmail.com. <a href="legal.html#privacidad" target="_blank">Más info</a>.</p>
         <button class="btn btn-dark btn-wide" type="submit">Enviar inscripción</button>
         <p class="form-status" role="status"></p>
       </form>
@@ -311,8 +315,11 @@
         </div>
         <label>País<input name="pais" value="España" required autocomplete="country-name"></label>
         <label class="check"><input type="checkbox" name="recoger" value="sí"> Lo recojo en una salida (sin envío, solo maillots en stock)</label>
-        <button class="btn btn-dark btn-wide" type="submit">Hacer pedido</button>
-        <p class="small">Te enviamos el enlace de pago por email y confirmamos tallas. No se cobra nada ahora.</p>
+        <label class="check"><input type="checkbox" name="condiciones" value="sí" required> <span>Acepto las <a href="legal.html#condiciones-venta" target="_blank">condiciones de venta</a> y conozco mi <a href="legal.html#desistimiento" target="_blank">derecho de desistimiento</a> de 14 días.</span></label>
+        <label class="check"><input type="checkbox" name="privacidad" value="sí" required> <span>He leído la <a href="legal.html#privacidad" target="_blank">política de privacidad</a>.</span></label>
+        <p class="privacy-note"><strong>Responsable:</strong> The Cycling Madness (NIF G32597312). <strong>Finalidad:</strong> gestionar y enviar tu pedido. <strong>Base:</strong> ejecución del contrato. <strong>Destinatarios:</strong> Netlify (formulario), Printful y la empresa de transporte para el envío. <strong>Derechos:</strong> en thecyclingmdnss@gmail.com. <a href="legal.html#privacidad" target="_blank">Más info</a>.</p>
+        <button class="btn btn-dark btn-wide" type="submit">Enviar solicitud de pedido</button>
+        <p class="small">Es una solicitud: te confirmamos tallas y te enviamos el enlace de pago por email. El pedido se cierra cuando pagas. No se cobra nada ahora.</p>
         <p class="form-status" role="status"></p>
       </form>
       <div class="done" hidden>

@@ -535,9 +535,10 @@
       <p class="eyebrow">Vídeo</p>
       <h3>${esc(v.title)}</h3>
       <button class="video-frame" type="button" aria-label="Reproducir: ${esc(v.title)}">
-        <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy">
+        <img src="${esc(v.poster || "assets/photos/circuit-grupo.webp")}" alt="" loading="lazy">
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-      </button>`;
+      </button>
+      <p class="small embed-note">Al pulsar play se carga YouTube (Google), que puede guardar datos en tu navegador. <a href="legal.html#cookies">Más info</a>.</p>`;
     // Erst beim Klick das YouTube-Video laden (schneller, ohne Cookies vorab)
     $(".video-frame", el).addEventListener("click", (e) => {
       e.currentTarget.outerHTML = `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
@@ -561,9 +562,15 @@
       </div>
       ${posts.length ? `<div class="insta-grid">${posts.map((u) => `<blockquote class="instagram-media" data-instgrm-permalink="${esc(u)}" data-instgrm-version="14"><a href="${esc(u)}" target="_blank" rel="noopener">Ver en Instagram</a></blockquote>`).join("")}</div>` : ""}`;
     if (posts.length) {
-      const s = document.createElement("script");
-      s.async = true; s.src = "https://www.instagram.com/embed.js";
-      document.body.appendChild(s);
+      const grid = $(".insta-grid", el);
+      grid.hidden = true;
+      grid.insertAdjacentHTML("beforebegin", `<div class="insta-consent"><button class="btn btn-dark btn-small" type="button">Ver publicaciones</button><p class="small embed-note">Se carga Instagram (Meta), que puede guardar datos en tu navegador. <a href="legal.html#cookies">Más info</a>.</p></div>`);
+      $(".insta-consent button", el).addEventListener("click", (e) => {
+        e.currentTarget.parentElement.remove(); grid.hidden = false;
+        const s = document.createElement("script");
+        s.async = true; s.src = "https://www.instagram.com/embed.js";
+        document.body.appendChild(s);
+      });
     }
   }
 
@@ -851,7 +858,7 @@
     $("#product-size").innerHTML = p.sizes.map((s) => `<option>${esc(s)}</option>`).join("");
     $("#product-size").closest("label").hidden = p.sizes.length === 1;
     $("#product-qty").value = 1;
-    $("#product-ship").textContent = p.note || (p.kind === "pod" ? "Se imprime al pedirlo · envío en 5–8 días." : "En stock · envío en 2–4 días o recógelo en una salida.");
+    $("#product-ship").textContent = (p.note || (p.kind === "pod" ? "Se imprime al pedirlo · envío en 5–8 días." : "En stock · envío en 2–4 días o recógelo en una salida.")) + " Precio final; gastos de envío en el carrito.";
     const view = $("#product-view");
     if (viewer) viewer.destroy();
     view.className = "product-view";
