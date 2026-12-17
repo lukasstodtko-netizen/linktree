@@ -341,10 +341,9 @@
     const el = $("#locuras-list");
     const list = S.locuras || [];
     if (!el || !list.length) { if (el) el.closest("section").remove(); return; }
-    el.innerHTML = list.map((l, i) => `<li class="locura${l.url ? " has-link" : ""}" data-tag="${esc(l.tag)}" style="--i:${i}">
+    el.innerHTML = list.map((l, i) => `<li class="locura" data-tag="${esc(l.tag)}" style="--i:${i}">
       <span class="loc-n">${pad2(i + 1)}</span>
-      <span class="loc-name">${esc(l.name)}${l.url ? `<span class="loc-arrow" aria-hidden="true">↗</span>` : ""}</span>
-      ${l.url ? `<a class="loc-hit" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}: abrir la app"></a>` : ""}
+      <span class="loc-main"><span class="loc-name">${esc(l.name)}</span>${l.sub ? `<span class="loc-sub">${esc(l.sub)}</span>` : ""}</span>
       <span class="loc-tag">${esc(TYPE_LABEL[l.tag] || "")}</span>
       ${l.photo ? `<img class="loc-photo" src="${esc(l.photo)}" alt="" loading="lazy">` : ""}
     </li>`).join("");
@@ -601,16 +600,17 @@
   }
   // Programm, Stopps und Route aus der Event-App
   function rideDetail(r) {
-    if (!r.program && !r.stops) return "";
+    if (!r.program && !r.stops && !r.includes) return "";
     const links = [
       r.placeUrl && `<a class="btn btn-line btn-small" href="${esc(r.placeUrl)}" target="_blank" rel="noopener">Cómo llegar</a>`,
       r.gpx && `<a class="btn btn-line btn-small" href="${esc(r.gpx)}" target="_blank" rel="noopener">GPX</a>`,
       r.strava && `<a class="btn btn-line btn-small" href="${esc(r.strava)}" target="_blank" rel="noopener">Ruta en Strava</a>`
     ].filter(Boolean).join("");
     return `<div class="ride-detail reveal">
-      ${r.program ? `<div><p class="eyebrow">El sábado</p><ol class="timeline">${r.program.map(([t, h, x]) => `<li><b>${esc(t)}</b><div><strong>${esc(h)}</strong><p>${esc(x)}</p></div></li>`).join("")}</ol></div>` : ""}
+      ${r.program ? `<div><p class="eyebrow">${esc(r.programTitle || "Programa")}</p><ol class="timeline">${r.program.map(([t, h, x]) => `<li><b>${esc(t)}</b><div><strong>${esc(h)}</strong><p>${esc(x)}</p></div></li>`).join("")}</ol></div>` : ""}
       ${r.stops ? `<div><p class="eyebrow">Paradas en ruta</p><ol class="stops">${r.stops.map(([km, n, x]) => `<li><b>km ${esc(km)}</b><div><strong>${esc(n)}</strong><p>${esc(x)}</p></div></li>`).join("")}</ol>
         ${links ? `<div class="detail-links">${links}</div>` : ""}</div>` : ""}
+      ${r.includes ? `<div><p class="eyebrow">${esc(r.includesTitle || "Incluye")}</p><ul class="includes">${r.includes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${r.includesNote ? `<p class="small">${esc(r.includesNote)}</p>` : ""}</div>` : ""}
     </div>`;
   }
   function renderNext() {

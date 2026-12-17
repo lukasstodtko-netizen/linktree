@@ -58,17 +58,23 @@ window.SITE = {
   /*
    * Nuestras locuras: Signature-Erlebnisse (aus dem Brand Book).
    * tag: salida | evento | reto | carrera · photo: optional ein Bild aus assets/photos
-   * url: optional die Event-App
    */
   locuras: [
-    { name: "Chasing Toblerone", tag: "reto", url: "https://chasing-toblerone.netlify.app" },
-    { name: "BCN–VLC en menos de 12 h", tag: "reto", photo: "assets/photos/circuit-grupo.webp", url: "https://bcn-vlc.netlify.app" },
-    { name: "Volta a Mallorca", tag: "reto", url: "https://mallorcasurvival.netlify.app" },
-    { name: "Mussara 24 h", tag: "reto", url: "https://mdnss24h.netlify.app" },
+    { name: "Chasing Toblerone", tag: "reto",
+      sub: "Barcelona → Andorra → Barcelona. 217 km de ida, fin de semana en La Massana y 208 km de vuelta por otro camino. Con Chasing Project, ya van 4 ediciones." },
+    { name: "BCN–VLC en menos de 12 h", tag: "reto", photo: "assets/photos/circuit-grupo.webp",
+      sub: "373 km y 1.826 m+ en un día. Salida a las 4:30 desde Barcelona y meta en la Ciutat de les Arts i les Ciències." },
+    { name: "Volta a Mallorca", tag: "reto",
+      sub: "Mallorca Survival: 301,6 km y 3.830 m+ alrededor de la isla, con el Puig Major como techo. Ferry nocturno y a rodar a las 6:30." },
+    { name: "Mussara 24 h", tag: "reto",
+      sub: "24 horas de relevos en el Circuit de Barcelona-Catalunya, con box propio, café de MØDE y cena de equipo." },
     { name: "Etapa de la Volta a Catalunya", tag: "evento" },
-    { name: "Capsule Rides", tag: "salida", photo: "assets/photos/sonrisas.webp", url: "https://mdnss-bcn-gir-bcn.netlify.app" },
-    { name: "Social Rides", tag: "salida", photo: "assets/photos/torre.webp" },
-    { name: "Racing", tag: "carrera" }
+    { name: "Capsule Rides", tag: "salida", photo: "assets/photos/sonrisas.webp",
+      sub: "Salidas especiales con historia. La última: BCN–GIR–BCN, 189 km en cuatro grupos para presentar el maillot 2027." },
+    { name: "Social Rides", tag: "salida", photo: "assets/photos/torre.webp",
+      sub: "Salidas sociales con café al final, junto a Jordan Workshop." },
+    { name: "Racing", tag: "carrera",
+      sub: "Copa Catalana y Gran Fondos. El calendario completo, más abajo." }
   ],
 
   /*
@@ -92,11 +98,10 @@ window.SITE = {
       spots: "Plazas agotadas",
       soldOut: true,
       description: "189 km, cuatro grupos y un maillot nuevo. Despedimos el año rodando hasta Girona y de vuelta, con café, cookies y toda la gente que hace grande esta locura.",
-      // Info aus der Event-App (mdnss-bcn-gir-bcn.netlify.app)
-      signup: "https://mdnss-bcn-gir-bcn.netlify.app",
-      signupLabel: "Abrir la app del ride",
-      gpx: "https://mdnss-bcn-gir-bcn.netlify.app/bcn-gir-bcn.gpx",
+      signup: "https://www.grouprides.cc/rides/capsule-ride-barcelona-girona-barcelona-2026-12-19",
+      signupLabel: "Ver en GroupRides",
       strava: "https://www.strava.com/routes/3435111221663647530",
+      programTitle: "El sábado",
       program: [
         ["7:30", "Llegada a MØDE Coffee", "Registro, café + cookie, welcome bag de Gobik y test ride de Julbo con 40 gafas para probar en ruta. Trae tu alimento para el Banc dels Aliments."],
         ["8:00", "Presentación maillot 2027", "Presentamos el nuevo maillot mdnss × Gobik y a los partners que nos acompañan."],
@@ -108,7 +113,7 @@ window.SITE = {
         ["159,7", "Llinars del Vallès", "Agua, chuches / geles y baños públicos"]
       ],
       external: "",
-      route: ""
+      route: "assets/bcn-gir-bcn.svg"
     },
     {
       id: "mallorca-survival-2027",
@@ -118,12 +123,28 @@ window.SITE = {
       time: "06:30",
       place: "Palma → Palma · ferry nocturno desde Barcelona el viernes 9",
       km: 301.6,
-      elevation: 3832,
+      elevation: 3830,
       price: "Precio por confirmar",
       spots: "20 a 30 plazas",
-      description: "La vuelta a la isla en un día. Incluye ferry de ida, desayuno, avituallamientos, furgoneta de apoyo y maillot del evento de Gobik.",
-      signup: "https://mallorcasurvival.netlify.app",
-      signupLabel: "Info e inscripción",
+      description: "Una isla entera, un solo día. Primero la Tramuntana y el Puig Major (871 m), después Lluc, Pollença y Alcúdia, toda la costa este y el sur llano de vuelta a Palma. No es una carrera: rodamos en dos grupos y nadie hace la vuelta solo.",
+      programTitle: "Ferry y salida",
+      program: [
+        ["Vie 20:30", "Furgoneta en el puerto", "Puerto de Barcelona, Moll de Sant Bertran."],
+        ["Vie 21:30", "Bicis a bordo", "Ferry de Trasmed. Las bicis viajan gratis."],
+        ["Sáb 05:30", "Llegada a Palma", "Desayuno en el puerto."],
+        ["Sáb 06:30", "Salida en bici", "Grupo A a 30 km/h y grupo B a 27 km/h. Corte en Alcúdia a las 13:30."]
+      ],
+      includesTitle: "Qué incluye",
+      includes: [
+        "Ferry de ida Barcelona → Palma",
+        "Desayuno en el puerto de Palma",
+        "Cuatro avituallamientos en ruta",
+        "Furgoneta de apoyo y transporte de bolsas",
+        "Seguro de día",
+        "Maillot del evento de Gobik"
+      ],
+      includesNote: "No incluye ferry de vuelta, hotel ni cenas.",
+      signup: "",
       external: "",
       route: "assets/mallorca-survival.svg"
     }

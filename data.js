@@ -71,7 +71,7 @@ window.SITE = {
       location: "Palma → Palma · ferry desde Barcelona el viernes 9",
       distance: "301,6 km · 3.832 m de desnivel",
       description: "Vuelta a la isla en un día. Plazas para 20 a 30 ciclistas. Incluye ferry de ida, desayuno, avituallamientos, furgoneta de apoyo y maillot del evento de Gobik.",
-      link: "https://mallorcasurvival.netlify.app",
+      link: "web/#rides",
       route: "assets/routes/mallorca-survival.svg"
     }
   ],

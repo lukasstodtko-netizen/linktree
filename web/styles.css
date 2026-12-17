@@ -530,9 +530,12 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
 .sold { display: inline-flex; align-items: center; padding: 8px 12px; background: var(--salmon); color: var(--navy); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
 @media (max-width: 820px) { .next .ride-detail { grid-template-columns: 1fr; } }
 
-/* Locuras mit Event-App: ganze Zeile klickbar */
-.loc-hit { position: absolute; inset: 0; z-index: 2; }
-.locura.has-link { cursor: pointer; }
-.loc-arrow { display: inline-block; margin-left: .25em; font-size: .6em; vertical-align: .35em; transition: transform .3s var(--ease); }
-.locura:hover .loc-arrow, .locura.lit .loc-arrow { transform: translate(4px, -4px); }
-.loc-hit:focus-visible { outline: 3px solid var(--salmon); outline-offset: -3px; }
+/* Locuras: kurze Beschreibung unter dem Namen */
+.loc-main { display: grid; gap: 8px; min-width: 0; }
+.loc-sub { max-width: 640px; font-size: 16px; line-height: 1.45; color: var(--soft); transition: color .3s; }
+.locura:hover .loc-sub, .locura.lit .loc-sub { color: inherit; }
+.locura:hover .loc-main .loc-name, .locura.lit .loc-main .loc-name { transform: translateX(10px); }
+.includes { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.includes li { position: relative; padding-left: 26px; font-size: 16px; }
+.includes li::before { content: ""; position: absolute; left: 0; top: .35em; width: 12px; height: 12px; background: var(--blue); }
+@media (max-width: 640px) { .loc-sub { font-size: 15px; } }
