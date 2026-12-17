@@ -341,9 +341,10 @@
     const el = $("#locuras-list");
     const list = S.locuras || [];
     if (!el || !list.length) { if (el) el.closest("section").remove(); return; }
-    el.innerHTML = list.map((l, i) => `<li class="locura" data-tag="${esc(l.tag)}" style="--i:${i}">
+    el.innerHTML = list.map((l, i) => `<li class="locura${l.url ? " has-link" : ""}" data-tag="${esc(l.tag)}" style="--i:${i}">
       <span class="loc-n">${pad2(i + 1)}</span>
-      <span class="loc-name">${esc(l.name)}</span>
+      <span class="loc-name">${esc(l.name)}${l.url ? `<span class="loc-arrow" aria-hidden="true">↗</span>` : ""}</span>
+      ${l.url ? `<a class="loc-hit" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}: abrir la app"></a>` : ""}
       <span class="loc-tag">${esc(TYPE_LABEL[l.tag] || "")}</span>
       ${l.photo ? `<img class="loc-photo" src="${esc(l.photo)}" alt="" loading="lazy">` : ""}
     </li>`).join("");
