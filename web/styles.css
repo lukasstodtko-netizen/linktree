@@ -586,3 +586,4 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
   .poster img { height: 300px; }
 }
 @media (prefers-reduced-motion: reduce) { .poster button { transition: none; } }
+.poster.wide span { max-width: 320px; }

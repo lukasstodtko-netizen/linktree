@@ -66,10 +66,12 @@ window.SITE = {
   designs: {
     jersey: {
       title: "Maillot Mallorca Survival",
-      note: "Diseño provisional de Gobik. El definitivo puede cambiar.",
+      note: "Diseño provisional de Gobik. En la galería, las nuevas propuestas para el maillot. El definitivo puede cambiar.",
       frames: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/events/ms-jersey-${n}.webp`)
     },
     posters: [
+      { src: "assets/events/gal-ms-olas.webp", kind: "wide", label: "Mallorca Survival · Propuesta A: Olas" },
+      { src: "assets/events/gal-ms-rayas.webp", kind: "wide", label: "Mallorca Survival · Propuesta B: Rayas" },
       { src: "assets/events/gal-valencia-12h.webp", kind: "post", label: "València −12 h" },
       { src: "assets/events/chasing-toblerone-cartel.webp", kind: "post", label: "Chasing Toblerone · IV edición" },
       { src: "assets/events/gal-mussara-24h.webp", kind: "story", label: "Mussara 24 h" },
