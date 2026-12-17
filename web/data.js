@@ -59,32 +59,12 @@ window.SITE = {
    * Nuestras locuras: Signature-Erlebnisse (aus dem Brand Book).
    * tag: salida | evento | reto | carrera · photo: optional ein Bild aus assets/photos
    */
-  /*
-   * Diseños de los eventos: Maillot 360° (Bilder aus der Event-App) und Stories aus den Event-Apps (keine Canva-Entwürfe!).
-   * kind: "story" (9:16) | "post" (4:5)
-   */
-  designs: {
-    jersey: {
-      title: "Maillot Mallorca Survival",
-      note: "Diseño provisional de Gobik. El definitivo puede cambiar.",
-      frames: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/events/ms-jersey-${n}.webp`)
-    },
-    posters: [
-      { src: "assets/events/chasing-toblerone-cartel.webp", kind: "post", label: "Chasing Toblerone · IV edición" },
-      { src: "assets/events/bgb-gobik.webp", kind: "story", label: "BCN–GIR–BCN · Gobik" },
-      { src: "assets/events/bgb-jordan.webp", kind: "story", label: "BCN–GIR–BCN · Jordan Workshop" },
-      { src: "assets/events/bgb-lalonja.webp", kind: "story", label: "BCN–GIR–BCN · La Lonja" },
-      { src: "assets/events/bgb-julbo-test.webp", kind: "story", label: "BCN–GIR–BCN · Julbo" },
-      { src: "assets/events/bgb-mode.webp", kind: "story", label: "BCN–GIR–BCN · MØDE" }
-    ]
-  },
-
   locuras: [
     { name: "Chasing Toblerone", tag: "reto", photo: "assets/events/chasing-toblerone.webp",
       sub: "Barcelona → Andorra → Barcelona. 217 km de ida, fin de semana en La Massana y 208 km de vuelta por otro camino. Con Chasing Project, ya van 4 ediciones." },
     { name: "BCN–VLC en menos de 12 h", tag: "reto", photo: "assets/photos/circuit-grupo.webp",
       sub: "373 km y 1.826 m+ en un día. Salida a las 4:30 desde Barcelona y meta en la Ciutat de les Arts i les Ciències." },
-    { name: "Volta a Mallorca", tag: "reto", photo: "assets/events/ms-jersey-1.webp",
+    { name: "Volta a Mallorca", tag: "reto",
       sub: "Mallorca Survival: 301,6 km y 3.830 m+ alrededor de la isla, con el Puig Major como techo. Ferry nocturno y a rodar a las 6:30." },
     { name: "Mussara 24 h", tag: "reto",
       sub: "24 horas de relevos en el Circuit de Barcelona-Catalunya, con box propio, café de MØDE y cena de equipo." },
@@ -166,7 +146,6 @@ window.SITE = {
       includesNote: "No incluye ferry de vuelta, hotel ni cenas.",
       signup: "",
       external: "",
-      more: { href: "#disenos", label: "Ver el maillot" },
       route: "assets/mallorca-survival.svg"
     }
   ],
