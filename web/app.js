@@ -134,6 +134,33 @@
   /* =========================================================
    *  Netlify Forms
    * ========================================================= */
+  // Button → Fortschrittsbalken → Haken
+  function progressBtn(btn) {
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    btn.classList.remove("ok");
+    btn.classList.add("busy");
+    btn.style.setProperty("--p", "0%");
+    requestAnimationFrame(() => btn.style.setProperty("--p", "85%"));
+    const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+    return {
+      async done(ok) {
+        if (ok) {
+          btn.style.setProperty("--p", "100%");
+          await wait(350);
+          btn.classList.add("ok");
+          btn.textContent = "Enviado ✓";
+          await wait(650);
+        }
+        btn.classList.remove("busy", "ok");
+        btn.style.removeProperty("--p");
+        btn.removeAttribute("aria-busy");
+        btn.textContent = label;
+        btn.disabled = false;
+      }
+    };
+  }
   async function submitForm(form) {
     const body = new URLSearchParams(new FormData(form)).toString();
     const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
@@ -670,9 +697,23 @@
 
   /* ---------- Modal-Grundlagen ---------- */
   let lastFocus = null;
+  let lastPoint = null;
+  document.addEventListener("pointerdown", (e) => { lastPoint = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  function originFrom(card) {
+    if (reduced || !card) return;
+    let x, y;
+    if (lastPoint && Date.now() - lastPoint.t < 1200) { x = lastPoint.x; y = lastPoint.y; }
+    else if (lastFocus && lastFocus !== document.body && lastFocus.getBoundingClientRect) {
+      const b = lastFocus.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top + b.height / 2;
+    } else return;
+    const r = card.getBoundingClientRect();
+    card.style.transformOrigin = `${Math.round(x - r.left)}px ${Math.round(y - r.top)}px`;
+    card.classList.remove("from-origin"); void card.offsetWidth; card.classList.add("from-origin");
+  }
   function openModal(el) {
     lastFocus = document.activeElement;
     el.hidden = false;
+    originFrom(el.querySelector(".modal-card"));
     document.body.style.overflow = "hidden";
     const f = el.querySelector("input:not([type=hidden]), select, button:not(.modal-x)");
     if (f) setTimeout(() => f.focus(), 50);
@@ -705,10 +746,14 @@
     e.preventDefault();
     const status = $(".form-status", signupForm);
     if (!signupForm.reportValidity()) return;
-    const btn = $("button[type=submit]", signupForm);
-    btn.disabled = true; status.className = "form-status"; status.textContent = "Enviando…";
+    const pb = progressBtn($("button[type=submit]", signupForm));
+    status.className = "form-status"; status.textContent = "Enviando…";
+    let ok = false;
     try {
       await submitForm(signupForm);
+      ok = true;
+      status.textContent = "";
+      await pb.done(true);
       signupForm.hidden = true;
       $(".done", signup).hidden = false;
       const id = $("#signup-ride").selectedOptions[0]?.dataset.id;
@@ -717,7 +762,7 @@
     } catch (err) {
       status.className = "form-status err";
       status.innerHTML = `No se pudo enviar. Escríbenos a <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>.`;
-    } finally { btn.disabled = false; }
+    } finally { if (!ok) pb.done(false); }
   });
   $("#signup-ics").addEventListener("click", () => {
     const it = rideItems.find((x) => x.id === signup.dataset.ride);
@@ -838,6 +883,7 @@
         </div>
       </button>`).join("");
     bindTilt();
+    skeletons($("#product-grid"));
   }
   $$(".shop-tabs button").forEach((b) => b.addEventListener("click", () => {
     shopFilter = b.dataset.filter;
@@ -954,10 +1000,14 @@
     const status = $(".form-status", form);
     if (!form.reportValidity()) return;
     renderCart();
-    const btn = $("button[type=submit]", form);
-    btn.disabled = true; status.className = "form-status"; status.textContent = "Enviando…";
+    const pb = progressBtn($("button[type=submit]", form));
+    status.className = "form-status"; status.textContent = "Enviando…";
+    let ok = false;
     try {
       await submitForm(form);
+      ok = true;
+      status.textContent = "";
+      await pb.done(true);
       cart = []; saveCart();
       form.reset(); form.hidden = true;
       $("#cart-items").innerHTML = ""; $("#cart-sum").innerHTML = "";
@@ -966,7 +1016,7 @@
     } catch (err) {
       status.className = "form-status err";
       status.innerHTML = `No se pudo enviar el pedido. Escríbenos a <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>.`;
-    } finally { btn.disabled = false; }
+    } finally { if (!ok) pb.done(false); }
   });
 
   /* =========================================================
@@ -1021,6 +1071,82 @@
     }, { passive: true });
   }
 
+  /* ---------- Mikro-Interaktionen ---------- */
+  // Skeleton → Bild: Fläche pulsiert, bis das Bild geladen ist, dann weiche Übergabe
+  function skeletons(root = document) {
+    $$(".product .shot img, .photo img", root).forEach((img) => {
+      if (img.dataset.sk) return;
+      img.dataset.sk = "1";
+      const host = img.closest(".shot, .photo");
+      const ready = () => { img.classList.add("sk-in"); host.classList.remove("sk"); };
+      if (img.complete && img.naturalWidth) { ready(); return; }
+      host.classList.add("sk");
+      img.classList.add("sk-img");
+      img.addEventListener("load", ready, { once: true });
+      img.addEventListener("error", () => host.classList.remove("sk"), { once: true });
+    });
+  }
+  // Umschalter: die Pille gleitet zur neuen Option und staucht sich dabei kurz
+  function segPills() {
+    $$(".seg").forEach((seg) => {
+      if (seg.querySelector(".seg-pill")) return;
+      const pill = document.createElement("span");
+      pill.className = "seg-pill";
+      pill.setAttribute("aria-hidden", "true");
+      seg.prepend(pill);
+      seg.classList.add("has-pill");
+      let first = true;
+      const place = () => {
+        const on = seg.querySelector('button[aria-pressed="true"]');
+        if (!on) { pill.style.opacity = "0"; return; }
+        pill.style.opacity = "1";
+        const moved = !first && pill.style.left !== on.offsetLeft + "px";
+        pill.style.left = on.offsetLeft + "px";
+        pill.style.top = on.offsetTop + "px";
+        pill.style.width = on.offsetWidth + "px";
+        pill.style.height = on.offsetHeight + "px";
+        if (moved && !reduced) { pill.classList.remove("squash"); void pill.offsetWidth; pill.classList.add("squash"); }
+        first = false;
+      };
+      place();
+      new MutationObserver(place).observe(seg, { attributes: true, subtree: true, attributeFilter: ["aria-pressed"] });
+      window.addEventListener("resize", place, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    });
+  }
+  // Magnetische Buttons: ziehen den Zeiger leicht an
+  function magnetic() {
+    if (reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    $$("[data-magnetic]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+        el.style.transform = `translate(${(x * 0.22).toFixed(1)}px, ${(y * 0.35).toFixed(1)}px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+  }
+  // Velocity tilt: das Fotoband neigt sich mit der Scroll-Geschwindigkeit
+  function velocityTilt() {
+    const m = $(".marquee");
+    if (!m || reduced) return;
+    let lastY = window.scrollY, lastT = performance.now(), skew = 0, target = 0, raf = 0;
+    const loop = () => {
+      skew += (target - skew) * 0.15;
+      target *= 0.88;
+      m.style.setProperty("--skew", skew.toFixed(2) + "deg");
+      raf = Math.abs(skew) > 0.05 || Math.abs(target) > 0.05 ? requestAnimationFrame(loop) : 0;
+      if (!raf) m.style.setProperty("--skew", "0deg");
+    };
+    window.addEventListener("scroll", () => {
+      const now = performance.now(), y = window.scrollY;
+      const v = (y - lastY) / Math.max(16, now - lastT);
+      lastY = y; lastT = now;
+      target = Math.max(-7, Math.min(7, v * 4));
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+  }
+
   if (S.legal && $("#legal")) $("#legal").textContent = `${S.legal.name} · ${S.legal.address} · NIF ${S.legal.nif}`;
   renderHeroArt();
   renderLocuras();
@@ -1043,4 +1169,8 @@
   reveal();
   bindTilt();
   scrollFx();
+  skeletons();
+  segPills();
+  magnetic();
+  velocityTilt();
 })();

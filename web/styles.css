@@ -554,3 +554,42 @@ form .check input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; 
   .locura.has-photo { padding-right: 84px; }
   .locura .loc-photo { display: block; opacity: 1; right: 8px; width: 64px; transform: translateY(-50%) rotate(3deg); }
 }
+
+/* ---------- Mikro-Interaktionen ---------- */
+/* Umschalter mit gleitender Pille */
+.seg.has-pill { position: relative; isolation: isolate; }
+.seg.has-pill button { position: relative; z-index: 1; background: transparent; transition: color .25s; }
+.seg.has-pill button[aria-pressed="true"] { background: transparent; color: var(--white); }
+.seg-pill { position: absolute; z-index: 0; background: var(--navy); pointer-events: none; transition: left .38s var(--ease), top .38s var(--ease), width .38s var(--ease), height .38s var(--ease), opacity .2s; }
+.seg-pill.squash { animation: squash .38s var(--ease); }
+@keyframes squash { 0% { transform: scale(1, 1); } 35% { transform: scale(1.12, .78); } 70% { transform: scale(.97, 1.04); } 100% { transform: scale(1, 1); } }
+.seg.has-pill button:active { transform: scale(.94); }
+
+/* Magnetische Buttons */
+[data-magnetic] { transition: background .2s, color .2s, transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+
+/* Skeleton → Bild */
+.sk { animation: skpulse 1.1s ease-in-out infinite alternate; }
+@keyframes skpulse { from { background-color: var(--tint); } to { background-color: var(--white); } }
+.sk-img { opacity: 0; transform: scale(1.03); transition: opacity .55s var(--ease), transform .8s var(--ease); }
+.sk-img.sk-in { opacity: 1; transform: none; }
+
+/* Button → Fortschritt */
+.btn.busy { position: relative; isolation: isolate; overflow: hidden; color: transparent; opacity: 1; cursor: progress; }
+.btn.busy::before { content: ""; position: absolute; inset: 0; z-index: -1; width: var(--p, 0%); background: var(--salmon); transition: width 2.4s cubic-bezier(.1, .7, .3, 1); }
+.btn.busy.ok { color: var(--navy); background: var(--salmon); border-color: var(--salmon); }
+.btn.busy.ok::before { transition-duration: .3s; }
+
+/* Modal wächst aus dem Tipp-Punkt */
+.modal-card.from-origin { animation: pop .42s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: none; } }
+
+/* Velocity tilt im Fotoband */
+.marquee-track img { transform: skewX(var(--skew, 0deg)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-pill, .sk-img, [data-magnetic] { transition: none; }
+  .sk, .seg-pill.squash, .modal-card.from-origin { animation: none; }
+  .btn.busy::before { transition: none; }
+}
+.seg.has-pill { background: var(--white); }
